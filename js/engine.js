@@ -1,9 +1,13 @@
 /* ==========================================================================
-   Motor Genérico de Cursos Interativos (UAb)
+   Motor Genérico de Cursos Interativos · Portal Multi-UC (LEI)
+   - Portal inicial carregado a partir de data/catalog.json (quando sem ?uc=)
    - Renderizador local de fórmulas LaTeX -> HTML (sem CDN externa)
-   - Carregamento dinâmico via ?uc=<id> (omissão: "sc") -> data/<id>.json
+   - Carregamento dinâmico via ?uc=<id> com history.pushState e popstate
    - Persistência de progresso em localStorage ("uab_progress_<courseId>")
    ========================================================================== */
+
+const DISCLAIMER_TEXT =
+  "Ferramenta independente de apoio ao estudo desenvolvida por Paulo Moura · Sem afiliação oficial com a Universidade Aberta.";
 
 function readBraceGroup(str, startIdx) {
   if (startIdx >= str.length || str[startIdx] !== "{") return null;
@@ -127,10 +131,66 @@ function shuffle(arr) {
 function resolveUcId() {
   const params = new URLSearchParams(window.location.search);
   const raw = (params.get("uc") || "").trim().toLowerCase();
-  return raw || "sc";
+  return raw || null;
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
+function readStoredProgress(courseId, validModuleIds = null, totalSections = null) {
+  const storageKey = `uab_progress_${courseId}`;
+  const visited = new Set();
+  let examPassed = false;
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.visited)) {
+        parsed.visited.forEach((id) => {
+          const numId = Number(id);
+          if (!Number.isFinite(numId)) return;
+          if (!validModuleIds || validModuleIds.has(numId)) visited.add(numId);
+        });
+      }
+      if (parsed && typeof parsed.examPassed === "boolean") {
+        examPassed = parsed.examPassed;
+      }
+    }
+  } catch (_) {
+    // Ignora erros de armazenamento indisponível ou dados corrompidos
+  }
+  const done = visited.size + (examPassed ? 1 : 0);
+  const pct = totalSections && totalSections > 0
+    ? Math.min(100, Math.round((done / totalSections) * 100))
+    : 0;
+  return { visited, examPassed, done, total: totalSections || 0, pct };
+}
+
+function buildCourseContext(ucId, data) {
+  const meta = data.meta;
+  const courseId = meta.courseId || ucId;
+  const sidebarTitleText = meta.sidebarTitle || meta.title;
+  const sidebarSubtitleText = meta.sidebarSubtitle || meta.badge || "";
+  const totalExamQuestions = Array.isArray(data.exam) ? data.exam.length : 0;
+  const passScore = Number.isFinite(meta.passScore) ? meta.passScore : Math.ceil(totalExamQuestions * 0.8);
+  const passPct = totalExamQuestions > 0 ? Math.round((passScore / totalExamQuestions) * 100) : 80;
+  return {
+    ucId,
+    data,
+    meta,
+    courseId,
+    storageKey: `uab_progress_${courseId}`,
+    sidebarTitleText,
+    sidebarSubtitleText,
+    totalExamQuestions,
+    passScore,
+    passPct,
+    errorNotebookTitle: meta.errorNotebookTitle || `Caderno de Erros — ${sidebarTitleText}`,
+    firstModuleId: data.modules[0].id,
+    validModuleIds: new Set(data.modules.map((m) => m.id))
+  };
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const portalScreen = document.getElementById("portal-screen");
+  const portalContainer = document.getElementById("portal-container");
   const coverScreen = document.getElementById("cover-screen");
   const coverCard = document.getElementById("cover-card");
   const appShell = document.getElementById("app-shell");
@@ -145,9 +205,131 @@ document.addEventListener("DOMContentLoaded", async () => {
   const lightboxTitle = document.getElementById("lightbox-title");
   const lightboxBody = document.getElementById("lightbox-body");
 
+  let catalogData = null;
+  const courseCache = new Map();
+  let activeCourse = null;
+  let currentRouteToken = 0;
+
+  const state = {
+    started: false,
+    view: "module",
+    moduleId: null,
+    visited: new Set(),
+    examPassed: false,
+    activeTab: {},
+    exam: { phase: "intro", index: 0, questions: [], records: [], answered: false }
+  };
+
+  function showScreen(name) {
+    portalScreen.classList.toggle("hidden", name !== "portal");
+    coverScreen.classList.toggle("hidden", name !== "cover");
+    appShell.classList.toggle("hidden", name !== "app");
+  }
+
+  function pushUrlUc(ucId) {
+    try {
+      const url = new URL(window.location.href);
+      if (ucId) {
+        url.searchParams.set("uc", ucId);
+      } else {
+        url.searchParams.delete("uc");
+      }
+      url.hash = "";
+      window.history.pushState({ uc: ucId || null }, "", url);
+    } catch (_) {
+      // Fallback silencioso em ambientes sem suporte a pushState
+    }
+  }
+
+  async function loadCatalog() {
+    if (catalogData) return catalogData;
+    const response = await fetch("data/catalog.json");
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ao obter data/catalog.json`);
+    }
+    const parsed = await response.json();
+    if (!parsed || !Array.isArray(parsed.courses)) {
+      throw new Error("Estrutura de data/catalog.json inválida.");
+    }
+    catalogData = parsed;
+    return catalogData;
+  }
+
+  async function loadCourseData(ucId, dataFile) {
+    if (courseCache.has(ucId)) return courseCache.get(ucId);
+    const path = dataFile || `data/${encodeURIComponent(ucId)}.json`;
+    const response = await fetch(path);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ao obter ${path}`);
+    }
+    const parsed = await response.json();
+    if (!parsed || !parsed.meta || !Array.isArray(parsed.modules) || parsed.modules.length === 0) {
+      throw new Error("Estrutura do ficheiro JSON inválida ou incompleta.");
+    }
+    courseCache.set(ucId, parsed);
+    return parsed;
+  }
+
+  function loadProgress() {
+    if (!activeCourse) return;
+    const stored = readStoredProgress(
+      activeCourse.courseId,
+      activeCourse.validModuleIds,
+      activeCourse.data.modules.length + 1
+    );
+    state.visited = stored.visited;
+    state.examPassed = stored.examPassed;
+  }
+
+  function saveProgress() {
+    if (!activeCourse) return;
+    try {
+      const payload = {
+        visited: [...state.visited],
+        examPassed: state.examPassed
+      };
+      window.localStorage.setItem(activeCourse.storageKey, JSON.stringify(payload));
+    } catch (_) {
+      // Ignora falhas de quota/modo privado
+    }
+  }
+
+  function clearProgress() {
+    if (!activeCourse) return;
+    try {
+      window.localStorage.removeItem(activeCourse.storageKey);
+    } catch (_) {
+      // Ignora falhas de armazenamento
+    }
+  }
+
+  function renderPortalError(detail) {
+    portalContainer.innerHTML = `
+      <div class="cover-card" style="margin:0 auto;">
+        <span class="pill-badge pill-error">Erro ao carregar catálogo</span>
+        <h1 class="cover-title">Não foi possível abrir o Portal Multi-UC</h1>
+        <p class="cover-subtitle">${escapeHtml(detail)}</p>
+        <div class="cover-obj-box">
+          <h2>Verificações sugeridas</h2>
+          <ul>
+            <li>Confirme se o ficheiro <code>data/catalog.json</code> existe e contém JSON válido.</li>
+            <li>Se estiver a abrir diretamente via <code>file://</code>, inicie um servidor HTTP local (ex.: <code>python3 -m http.server</code>).</li>
+          </ul>
+        </div>
+        <div class="cover-actions">
+          <a class="btn btn-primary" href="?uc=sc">Abrir Sistemas Computacionais (sc)</a>
+        </div>
+        <p class="cover-disclaimer">${escapeHtml(DISCLAIMER_TEXT)}</p>
+      </div>`;
+  }
+
   function renderLoadError(ucId, detail) {
+    showScreen("cover");
     coverCard.innerHTML = `
-      <span class="pill-badge pill-error">Erro ao carregar curso</span>
+      <div class="cover-top-row">
+        <span class="pill-badge pill-error">Erro ao carregar curso</span>
+        <button type="button" class="back-portal-btn" data-action="go-portal">← Todas as UCs</button>
+      </div>
       <h1 class="cover-title">Não foi possível abrir a UC "${escapeHtml(ucId)}"</h1>
       <p class="cover-subtitle">${escapeHtml(detail)}</p>
       <div class="cover-obj-box">
@@ -158,103 +340,211 @@ document.addEventListener("DOMContentLoaded", async () => {
         </ul>
       </div>
       <div class="cover-actions">
-        <a class="btn btn-primary" href="?uc=sc">Abrir UC por omissão (sc)</a>
-      </div>`;
+        <button type="button" class="btn btn-primary" data-action="go-portal">← Voltar ao Portal de UCs</button>
+        <button type="button" class="btn btn-secondary" data-action="open-uc" data-uc="sc">Abrir Sistemas Computacionais</button>
+      </div>
+      <p class="cover-disclaimer">${escapeHtml(DISCLAIMER_TEXT)}</p>`;
   }
 
-  const ucId = resolveUcId();
-  if (!/^[a-z0-9_-]+$/i.test(ucId)) {
-    renderLoadError(ucId, "O parâmetro ?uc contém caracteres inválidos.");
-    return;
+  function renderComingSoon(entry) {
+    showScreen("cover");
+    document.title = `${entry.title} (Em breve)`;
+    coverCard.innerHTML = `
+      <div class="cover-top-row">
+        <span class="pill-badge pill-soon">${escapeHtml(entry.tag)} · Em breve</span>
+        <button type="button" class="back-portal-btn" data-action="go-portal">← Todas as UCs</button>
+      </div>
+      <h1 class="cover-title">${escapeHtml(entry.title)}</h1>
+      <p class="cover-subtitle">${escapeHtml(entry.summary)}</p>
+      <div class="cover-obj-box">
+        <h2>Estado da Unidade Curricular</h2>
+        <ul>
+          <li>Os módulos interativos e o simulado desta UC estão atualmente em preparação.</li>
+          <li>Volte ao portal para aceder às unidades curriculares já disponíveis.</li>
+        </ul>
+      </div>
+      <div class="cover-actions">
+        <button type="button" class="btn btn-primary" data-action="go-portal">← Voltar ao Portal de UCs</button>
+      </div>
+      <p class="cover-disclaimer">${escapeHtml(DISCLAIMER_TEXT)}</p>`;
   }
 
-  let COURSE_DATA;
-  try {
-    const response = await fetch(`data/${encodeURIComponent(ucId)}.json`);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status} ao obter data/${ucId}.json`);
-    }
-    COURSE_DATA = await response.json();
-    if (!COURSE_DATA || !COURSE_DATA.meta || !Array.isArray(COURSE_DATA.modules) || COURSE_DATA.modules.length === 0) {
-      throw new Error("Estrutura do ficheiro JSON inválida ou incompleta.");
-    }
-  } catch (err) {
-    renderLoadError(ucId, err instanceof Error ? err.message : "Falha inesperada ao carregar os dados.");
-    return;
-  }
+  function renderPortal() {
+    const courses = catalogData.courses;
+    const portalTitle = catalogData.title || "Portal de Apoio ao Estudo · LEI";
+    const portalSubtitle = catalogData.subtitle || "Selecione uma unidade curricular para iniciar ou continuar o seu estudo.";
+    document.title = portalTitle;
 
-  const meta = COURSE_DATA.meta;
-  const courseId = meta.courseId || ucId;
-  const storageKey = `uab_progress_${courseId}`;
-  const sidebarTitleText = meta.sidebarTitle || meta.title;
-  const sidebarSubtitleText = meta.sidebarSubtitle || meta.badge || "";
-  const totalExamQuestions = Array.isArray(COURSE_DATA.exam) ? COURSE_DATA.exam.length : 0;
-  const passScore = Number.isFinite(meta.passScore) ? meta.passScore : Math.ceil(totalExamQuestions * 0.8);
-  const passPct = totalExamQuestions > 0 ? Math.round((passScore / totalExamQuestions) * 100) : 80;
-  const errorNotebookTitle = meta.errorNotebookTitle || `Caderno de Erros — ${sidebarTitleText}`;
-  const firstModuleId = COURSE_DATA.modules[0].id;
-  const validModuleIds = new Set(COURSE_DATA.modules.map((m) => m.id));
+    const cardsHtml = courses.map((uc) => {
+      const isActive = uc.status === "active";
+      if (isActive) {
+        const courseData = courseCache.get(uc.id);
+        const courseId = courseData?.meta?.courseId || uc.id;
+        const validIds = courseData ? new Set(courseData.modules.map((m) => m.id)) : null;
+        const totalSections = courseData ? courseData.modules.length + 1 : null;
+        const progress = readStoredProgress(courseId, validIds, totalSections);
+        const ctaLabel = progress.pct > 0 ? "Continuar estudo →" : "Iniciar estudo →";
+        const sectionsText = progress.total > 0
+          ? `${progress.done} de ${progress.total} secções`
+          : "Pronto a iniciar";
 
-  document.title = sidebarSubtitleText
-    ? `${sidebarTitleText} (${sidebarSubtitleText})`
-    : sidebarTitleText;
-  sidebarBrand.textContent = sidebarTitleText;
-  sidebarUc.textContent = sidebarSubtitleText;
-  mobileUc.textContent = sidebarSubtitleText || sidebarTitleText;
-
-  const state = {
-    started: false,
-    view: "module",
-    moduleId: firstModuleId,
-    visited: new Set(),
-    examPassed: false,
-    activeTab: {},
-    exam: { phase: "intro", index: 0, questions: [], records: [], answered: false }
-  };
-
-  function loadProgress() {
-    try {
-      const raw = window.localStorage.getItem(storageKey);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.visited)) {
-        parsed.visited.forEach((id) => {
-          const numId = Number(id);
-          if (validModuleIds.has(numId)) state.visited.add(numId);
-        });
+        return `
+          <button type="button" class="uc-card is-active" data-action="open-uc" data-uc="${escapeHtml(uc.id)}">
+            <span class="uc-card-top">
+              <span class="uc-tag">${escapeHtml(uc.tag)}</span>
+              <span class="uc-status uc-status-active">Disponível</span>
+            </span>
+            <span class="uc-card-title">${escapeHtml(uc.title)}</span>
+            <span class="uc-card-summary">${escapeHtml(uc.summary)}</span>
+            <span class="uc-progress-block">
+              <span class="uc-progress-meta">
+                <span>${escapeHtml(sectionsText)}</span>
+                <span class="uc-progress-pct">${progress.pct}%</span>
+              </span>
+              <span class="progress-track" aria-hidden="true">
+                <span class="progress-fill" style="width:${progress.pct}%"></span>
+              </span>
+            </span>
+            <span class="uc-card-cta">${ctaLabel}</span>
+          </button>`;
       }
-      if (parsed && typeof parsed.examPassed === "boolean") {
-        state.examPassed = parsed.examPassed;
-      }
-    } catch (_) {
-      // Ignora erros de armazenamento indisponível ou dados corrompidos
-    }
+
+      return `
+        <article class="uc-card is-soon" aria-disabled="true">
+          <div class="uc-card-top">
+            <span class="uc-tag">${escapeHtml(uc.tag)}</span>
+            <span class="uc-status uc-status-soon">Em breve</span>
+          </div>
+          <h2 class="uc-card-title">${escapeHtml(uc.title)}</h2>
+          <p class="uc-card-summary">${escapeHtml(uc.summary)}</p>
+          <div class="uc-card-soon-note">Conteúdos interativos em preparação</div>
+        </article>`;
+    }).join("");
+
+    portalContainer.innerHTML = `
+      <header class="portal-header">
+        <span class="pill-badge">Portal Multi-UC · LEI</span>
+        <h1 class="portal-title">${escapeHtml(portalTitle)}</h1>
+        <p class="portal-subtitle">${escapeHtml(portalSubtitle)}</p>
+      </header>
+      <div class="portal-grid">
+        ${cardsHtml}
+      </div>
+      <footer class="portal-footer">
+        ${escapeHtml(DISCLAIMER_TEXT)}
+      </footer>`;
   }
 
-  function saveProgress() {
-    try {
-      const payload = {
-        visited: [...state.visited],
-        examPassed: state.examPassed
-      };
-      window.localStorage.setItem(storageKey, JSON.stringify(payload));
-    } catch (_) {
-      // Ignora falhas de quota/modo privado
+  async function openPortal(token) {
+    activeCourse = null;
+    showScreen("portal");
+    if (!catalogData) {
+      portalContainer.innerHTML = `<p class="cover-subtitle" style="text-align:center;">A carregar catálogo de unidades curriculares…</p>`;
     }
+
+    try {
+      await loadCatalog();
+    } catch (err) {
+      if (token !== currentRouteToken) return;
+      renderPortalError(err instanceof Error ? err.message : "Falha inesperada ao carregar o catálogo.");
+      return;
+    }
+
+    if (token !== currentRouteToken) return;
+
+    const activeEntries = catalogData.courses.filter((c) => c.status === "active");
+    await Promise.allSettled(
+      activeEntries.map((entry) => loadCourseData(entry.id, entry.dataFile))
+    );
+
+    if (token !== currentRouteToken) return;
+    renderPortal();
+    window.scrollTo({ top: 0 });
   }
 
-  function clearProgress() {
+  async function openCourse(ucId, token) {
+    if (!/^[a-z0-9_-]+$/i.test(ucId)) {
+      activeCourse = null;
+      renderLoadError(ucId, "O parâmetro ?uc contém caracteres inválidos.");
+      return;
+    }
+
+    showScreen("cover");
+    if (!courseCache.has(ucId)) {
+      coverCard.innerHTML = `<p class="cover-subtitle" style="margin:0;">A carregar conteúdos do curso…</p>`;
+    }
+
+    let catalogEntry = null;
     try {
-      window.localStorage.removeItem(storageKey);
+      const cat = await loadCatalog();
+      catalogEntry = cat.courses.find((c) => c.id.toLowerCase() === ucId) || null;
     } catch (_) {
-      // Ignora falhas de armazenamento
+      // Permite abrir diretamente ?uc=<id> mesmo se o catálogo falhar
+    }
+
+    if (token !== currentRouteToken) return;
+
+    if (catalogEntry && catalogEntry.status === "coming-soon") {
+      activeCourse = null;
+      renderComingSoon(catalogEntry);
+      return;
+    }
+
+    let data;
+    try {
+      data = await loadCourseData(ucId, catalogEntry?.dataFile);
+    } catch (err) {
+      if (token !== currentRouteToken) return;
+      activeCourse = null;
+      renderLoadError(ucId, err instanceof Error ? err.message : "Falha inesperada ao carregar os dados.");
+      return;
+    }
+
+    if (token !== currentRouteToken) return;
+
+    activeCourse = buildCourseContext(ucId, data);
+    state.started = false;
+    state.view = "module";
+    state.moduleId = activeCourse.firstModuleId;
+    state.visited = new Set();
+    state.examPassed = false;
+    state.activeTab = {};
+    state.exam = { phase: "intro", index: 0, questions: [], records: [], answered: false };
+
+    loadProgress();
+
+    document.title = activeCourse.sidebarSubtitleText
+      ? `${activeCourse.sidebarTitleText} (${activeCourse.sidebarSubtitleText})`
+      : activeCourse.sidebarTitleText;
+    sidebarBrand.textContent = activeCourse.sidebarTitleText;
+    sidebarUc.textContent = activeCourse.sidebarSubtitleText;
+    mobileUc.textContent = activeCourse.sidebarSubtitleText || activeCourse.sidebarTitleText;
+
+    renderCover();
+    renderSidebar();
+    showScreen("cover");
+    window.scrollTo({ top: 0 });
+  }
+
+  function syncRouteFromUrl() {
+    const token = ++currentRouteToken;
+    const ucId = resolveUcId();
+    if (!ucId) {
+      openPortal(token);
+    } else {
+      openCourse(ucId, token);
     }
   }
 
   function renderCover() {
+    if (!activeCourse) return;
+    const { meta } = activeCourse;
     const startLabel = state.visited.size > 0 ? "Continuar Curso →" : "Iniciar Curso →";
     coverCard.innerHTML = `
-      <span class="pill-badge">${escapeHtml(meta.badge)}</span>
+      <div class="cover-top-row">
+        <span class="pill-badge">${escapeHtml(meta.badge)}</span>
+        <button type="button" class="back-portal-btn" data-action="go-portal">← Todas as UCs</button>
+      </div>
       <h1 class="cover-title">${escapeHtml(meta.title)}</h1>
       <p class="cover-subtitle">${escapeHtml(meta.subtitle)}</p>
       <div class="cover-obj-box">
@@ -265,15 +555,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         <button type="button" class="btn btn-primary" data-action="start-course">${startLabel}</button>
         <span class="cover-summary">${escapeHtml(meta.summaryLine)}</span>
       </div>
-      <p class="cover-disclaimer">Ferramenta independente de apoio ao estudo desenvolvida por Paulo Moura · Sem afiliação oficial com a Universidade Aberta.</p>`;
+      <p class="cover-disclaimer">${escapeHtml(DISCLAIMER_TEXT)}</p>`;
   }
 
   function allModulesVisited() {
-    return COURSE_DATA.modules.every((m) => state.visited.has(m.id));
+    if (!activeCourse) return false;
+    return activeCourse.data.modules.every((m) => state.visited.has(m.id));
   }
 
   function updateProgress() {
-    const total = COURSE_DATA.modules.length + 1;
+    if (!activeCourse) return;
+    const total = activeCourse.data.modules.length + 1;
     const done = state.visited.size + (state.examPassed ? 1 : 0);
     const pct = Math.round((done / total) * 100);
     document.getElementById("progress-label").textContent = `${done} de ${total} secções`;
@@ -284,12 +576,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function renderSidebar() {
+    if (!activeCourse) return;
+    const { data, totalExamQuestions } = activeCourse;
     const unlocked = allModulesVisited();
     let html = "";
-    COURSE_DATA.sections.forEach((sec) => {
+    data.sections.forEach((sec) => {
       html += `<div class="nav-group-label">${escapeHtml(sec.label)}</div>`;
       sec.moduleIds.forEach((id) => {
-        const mod = COURSE_DATA.modules.find((x) => x.id === id);
+        const mod = data.modules.find((x) => x.id === id);
         if (!mod) return;
         const active = state.view === "module" && state.moduleId === id;
         const visited = state.visited.has(id);
@@ -325,8 +619,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function renderModule(id, options = {}) {
+    if (!activeCourse) return;
+    const { data } = activeCourse;
     const { persist = true } = options;
-    const mod = COURSE_DATA.modules.find((m) => m.id === id);
+    const mod = data.modules.find((m) => m.id === id);
     if (!mod) return;
 
     state.visited.add(id);
@@ -386,9 +682,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="trap-rule">Regra de Ouro: ${escapeHtml(t.rule)}</div>
       </div>`).join("");
 
-    const currentPos = COURSE_DATA.modules.findIndex((m) => m.id === id);
-    const prevId = currentPos > 0 ? COURSE_DATA.modules[currentPos - 1].id : null;
-    const nextId = currentPos < COURSE_DATA.modules.length - 1 ? COURSE_DATA.modules[currentPos + 1].id : null;
+    const currentPos = data.modules.findIndex((m) => m.id === id);
+    const prevId = currentPos > 0 ? data.modules[currentPos - 1].id : null;
+    const nextId = currentPos < data.modules.length - 1 ? data.modules[currentPos + 1].id : null;
 
     mainContent.innerHTML = `
       <div class="module-banner">
@@ -400,7 +696,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <line x1="4" y1="60" x2="20" y2="60" stroke="#6EE7B7" stroke-width="3"/>
           <line x1="100" y1="60" x2="116" y2="60" stroke="#6EE7B7" stroke-width="3"/>
         </svg>
-        <div class="module-kicker">Módulo ${id} de ${COURSE_DATA.modules.length}</div>
+        <div class="module-kicker">Módulo ${id} de ${data.modules.length}</div>
         <h1 class="module-title">${escapeHtml(mod.fullTitle)}</h1>
       </div>
 
@@ -496,8 +792,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function renderExam() {
+    if (!activeCourse) return;
+    const { data, totalExamQuestions, sidebarTitleText, sidebarSubtitleText, passScore, passPct } = activeCourse;
+
     if (!allModulesVisited()) {
-      const missing = COURSE_DATA.modules.filter((m) => !state.visited.has(m.id));
+      const missing = data.modules.filter((m) => !state.visited.has(m.id));
       mainContent.innerHTML = `
         <div class="exam-card">
           <h1 style="margin-top:0;">Simulado Final Bloqueado 🔒</h1>
@@ -515,7 +814,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="exam-card">
           <span class="pill-badge">Avaliação Sumativa · Formato WISEflow</span>
           <h1 style="margin:0 0 0.6rem;">Simulado Final (${totalExamQuestions} Questões)</h1>
-          <p style="color:var(--text-sec);">Teste o seu domínio transversal dos ${COURSE_DATA.modules.length} módulos de ${escapeHtml(sidebarTitleText)} (${escapeHtml(sidebarSubtitleText)}). Cada questão apresenta feedback imediato e explicação detalhada.</p>
+          <p style="color:var(--text-sec);">Teste o seu domínio transversal dos ${data.modules.length} módulos de ${escapeHtml(sidebarTitleText)} (${escapeHtml(sidebarSubtitleText)}). Cada questão apresenta feedback imediato e explicação detalhada.</p>
           <p style="color:#6EE7B7; font-weight:600;">Critério de aprovação: mínimo de ${passScore} em ${totalExamQuestions} respostas corretas (${passPct}%).</p>
           <button type="button" class="btn btn-primary" data-action="start-exam">Iniciar Simulado →</button>
         </div>`;
@@ -580,7 +879,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <h1 style="margin:0 0 0.4rem;">Pontuação Final: ${score}/${total} (${pct}%)</h1>
           <p style="color:var(--text-sec); margin:0 0 1.2rem;">
             ${passed
-              ? `Parabéns! Completou os ${COURSE_DATA.modules.length} módulos e atingiu o patamar de aprovação exigido (${escapeHtml(sidebarSubtitleText)}).`
+              ? `Parabéns! Completou os ${data.modules.length} módulos e atingiu o patamar de aprovação exigido (${escapeHtml(sidebarSubtitleText)}).`
               : "Reveja os módulos onde registou falhas e repita o simulado com questões e opções baralhadas."}
           </p>
           ${!passed && missedModules.length ? `
@@ -588,7 +887,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               <strong style="display:block; margin-bottom:0.45rem;">Rever módulos recomendados:</strong>
               <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
                 ${missedModules.map((mid) => {
-                  const m = COURSE_DATA.modules.find((x) => x.id === mid);
+                  const m = data.modules.find((x) => x.id === mid);
                   return m ? `<button type="button" class="btn btn-secondary btn-sm" data-action="go-module" data-id="${mid}">Módulo ${mid}: ${escapeHtml(m.sidebarTitle)}</button>` : "";
                 }).join("")}
               </div>
@@ -639,10 +938,43 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!el) return;
     const action = el.dataset.action;
 
+    if (action === "open-uc") {
+      const ucId = (el.dataset.uc || "").trim().toLowerCase();
+      if (!ucId) return;
+      closeDrawer();
+      closeLightbox();
+      if (resolveUcId() !== ucId) {
+        pushUrlUc(ucId);
+      }
+      syncRouteFromUrl();
+      return;
+    }
+
+    if (action === "go-portal") {
+      closeDrawer();
+      closeLightbox();
+      if (resolveUcId() !== null) {
+        pushUrlUc(null);
+      }
+      syncRouteFromUrl();
+      return;
+    }
+
+    if (action === "close-lightbox") {
+      closeLightbox();
+      return;
+    }
+    if (action === "close-lightbox-backdrop" && e.target === lightbox) {
+      closeLightbox();
+      return;
+    }
+
+    if (!activeCourse) return;
+    const { data, firstModuleId, errorNotebookTitle } = activeCourse;
+
     if (action === "start-course") {
       state.started = true;
-      coverScreen.classList.add("hidden");
-      appShell.classList.remove("hidden");
+      showScreen("app");
       state.view = "module";
       state.moduleId = firstModuleId;
       renderModule(firstModuleId);
@@ -666,12 +998,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       renderModule(state.moduleId);
     } else if (action === "zoom-svg") {
       openLightbox(el.dataset.caption || "Diagrama Técnico", el.innerHTML);
-    } else if (action === "close-lightbox") {
-      closeLightbox();
-    } else if (action === "close-lightbox-backdrop" && e.target === lightbox) {
-      closeLightbox();
     } else if (action === "copy-code") {
-      const mod = COURSE_DATA.modules.find((m) => m.id === state.moduleId);
+      const mod = data.modules.find((m) => m.id === state.moduleId);
       const tabIdx = state.activeTab[state.moduleId] || 0;
       copyText(mod.concepts[tabIdx].code || "");
       el.textContent = "Copiado!";
@@ -699,7 +1027,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       el.textContent = hidden ? "Revelar resposta" : "Ocultar resposta";
     } else if (action === "check-blanks") {
       const id = Number(el.dataset.id);
-      const mod = COURSE_DATA.modules.find((m) => m.id === id);
+      const mod = data.modules.find((m) => m.id === id);
       mod.blanks.items.forEach((b, idx) => {
         const inp = document.getElementById(`blank-${id}-${idx}`);
         const fb = document.getElementById(`blank-fb-${id}-${idx}`);
@@ -715,7 +1043,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById(`show-sol-${id}`).classList.remove("hidden");
     } else if (action === "show-solution") {
       const id = Number(el.dataset.id);
-      const mod = COURSE_DATA.modules.find((m) => m.id === id);
+      const mod = data.modules.find((m) => m.id === id);
       mod.blanks.items.forEach((b, idx) => {
         const inp = document.getElementById(`blank-${id}-${idx}`);
         const fb = document.getElementById(`blank-fb-${id}-${idx}`);
@@ -732,7 +1060,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         index: 0,
         answered: false,
         records: [],
-        questions: shuffle(COURSE_DATA.exam).map((q) => ({ ...q, shuffledOptions: shuffle(q.options) }))
+        questions: shuffle(data.exam).map((q) => ({ ...q, shuffledOptions: shuffle(q.options) }))
       };
       renderExam();
     } else if (action === "answer-exam" && !state.exam.answered) {
@@ -788,6 +1116,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (e.key === "Escape" && !lightbox.classList.contains("hidden")) {
       closeLightbox();
     }
+    if (!activeCourse) return;
     if ((e.key === "Enter" || e.key === " ") && document.activeElement?.dataset?.action === "zoom-svg") {
       e.preventDefault();
       openLightbox(document.activeElement.dataset.caption || "Diagrama Técnico", document.activeElement.innerHTML);
@@ -804,7 +1133,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  loadProgress();
-  renderCover();
-  renderSidebar();
+  /* Navegação Avançar / Recuar do navegador */
+  window.addEventListener("popstate", () => {
+    closeDrawer();
+    closeLightbox();
+    syncRouteFromUrl();
+  });
+
+  syncRouteFromUrl();
 });

@@ -1,0 +1,38 @@
+{
+  "title": "Portal de Apoio ao Estudo · LEI",
+  "subtitle": "Guias interativos de apoio ao estudo para a Licenciatura em Engenharia Informática.",
+  "courses": [
+    {
+      "id": "sc",
+      "tag": "UC 21174 · LEI",
+      "title": "Sistemas Computacionais",
+      "status": "active",
+      "dataFile": "data/sc.json",
+      "summary": "Arquitetura, métricas de desempenho, máquinas de estados, concorrência e ética."
+    },
+    {
+      "id": "mf",
+      "tag": "LEI · 1.º Semestre",
+      "title": "Matemática Finita",
+      "status": "coming-soon",
+      "dataFile": "data/mf.json",
+      "summary": "Lógica proposicional e de predicados, teoria de conjuntos, relações, grafos e combinatória."
+    },
+    {
+      "id": "epe",
+      "tag": "LEI · 1.º Semestre",
+      "title": "Elementos de Probabilidades e Estatística",
+      "status": "coming-soon",
+      "dataFile": "data/epe.json",
+      "summary": "Variáveis aleatórias, distribuições discretas e contínuas e inferência estatística."
+    },
+    {
+      "id": "so",
+      "tag": "LEI · 2.º Semestre",
+      "title": "Sistemas Operativos",
+      "status": "coming-soon",
+      "dataFile": "data/so.json",
+      "summary": "Gestão de processos, escalonamento, memória virtual, sistemas de ficheiros e sincronização."
+    }
+  ]
+}
