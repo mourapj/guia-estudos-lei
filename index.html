@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-PT" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cursos Interativos · Universidade Aberta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/engine.js" defer></script>
+</head>
+<body>
+  <!-- Ecrã de Capa -->
+  <section id="cover-screen" class="cover-screen" aria-label="Capa do curso">
+    <svg class="cover-bg-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="circuit-grid" width="80" height="80" patternUnits="userSpaceOnUse">
+          <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#94A3B8" stroke-width="0.8"/>
+          <circle cx="0" cy="0" r="2.5" fill="#10B981"/>
+        </pattern>
+      </defs>
+      <rect width="1200" height="800" fill="url(#circuit-grid)"/>
+    </svg>
+    <div id="cover-card" class="cover-card">
+      <p class="cover-subtitle">A carregar conteúdos do curso…</p>
+    </div>
+  </section>
+
+  <!-- Aplicação Principal -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="drawer-backdrop" class="drawer-backdrop" data-action="close-drawer"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Navegação do curso">
+      <div class="sidebar-header">
+        <p id="sidebar-brand" class="sidebar-brand"></p>
+        <p id="sidebar-uc" class="sidebar-uc"></p>
+        <div class="progress-meta">
+          <span id="progress-label">0 de 0 secções</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="mobile-topbar">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="toggle-drawer" aria-label="Abrir menu de navegação">☰ Menu</button>
+        <span id="mobile-uc" class="mobile-uc-label"></span>
+        <span id="mobile-progress" class="mobile-progress">0%</span>
+      </header>
+      <main id="main-content" class="main-content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Modal Lightbox -->
+  <div id="lightbox" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" data-action="close-lightbox-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="lightbox-title" class="modal-title">Visualização ampliada</h3>
+        <button type="button" id="lightbox-close" class="modal-close" data-action="close-lightbox" aria-label="Fechar janela">✕</button>
+      </div>
+      <div id="lightbox-body"></div>
+    </div>
+  </div>
+</body>
+</html>
