@@ -776,6 +776,10 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
 
+      ${mod.simulator ? `
+      <h2 class="section-heading"><span class="sec-badge sec-badge-sim">SIM</span> Simulador Interativo</h2>
+      <section class="sim-host" id="simulator-mount-${id}" aria-label="Simulador interativo"></section>` : ""}
+
       <h2 class="section-heading"><span class="sec-badge">03</span> Dicionário de Símbolos e Termos</h2>
       <div>${dictHtml}</div>
 
@@ -842,6 +846,13 @@ document.addEventListener("DOMContentLoaded", () => {
           ? `<button type="button" class="btn btn-primary" data-action="go-module" data-id="${nextId}">Módulo Seguinte →</button>`
           : `<button type="button" class="btn btn-primary" data-action="go-exam">Avançar para Simulado Final →</button>`}
       </div>`;
+
+    if (mod.simulator && window.UAbSimulators && typeof window.UAbSimulators.mount === "function") {
+      const simContainer = document.getElementById(`simulator-mount-${id}`);
+      if (simContainer) {
+        window.UAbSimulators.mount(simContainer, mod.simulator);
+      }
+    }
 
     renderSidebar();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1246,8 +1257,8 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       openLightbox(document.activeElement.dataset.caption || "Diagrama Técnico", document.activeElement.innerHTML);
     }
-    if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && document.activeElement?.getAttribute("role") === "tab") {
-      const tabs = [...document.querySelectorAll('[role="tab"]')];
+    if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && document.activeElement?.getAttribute("role") === "tab" && document.activeElement?.dataset?.action === "select-tab") {
+      const tabs = [...document.querySelectorAll('[role="tab"][data-action="select-tab"]')];
       const cur = tabs.indexOf(document.activeElement);
       if (cur >= 0) {
         const next = e.key === "ArrowRight" ? (cur + 1) % tabs.length : (cur - 1 + tabs.length) % tabs.length;

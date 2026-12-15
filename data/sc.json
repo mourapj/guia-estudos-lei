@@ -53,6 +53,7 @@
       "id": 1,
       "sidebarTitle": "Unidades SI e IEC",
       "fullTitle": "Análise Dimensional e Conversões Rigorosas (SI vs. IEC)",
+      "simulator": "base-converter",
       "hook": "Em Engenharia Informática, a confusão histórica entre potências de 10 ($10^3 = 1000$) e potências de 2 ($2^{10} = 1024$) originou discrepâncias graves entre capacidades anunciadas por fabricantes de discos e valores reportados por sistemas operativos, além de erros críticos em cálculos de largura de banda e tempo de execução. Para eliminar esta ambiguidade, a Comissão Eletrotécnica Internacional (IEC) padronizou prefixos binários distintos dos prefixos decimais do Sistema Internacional de Unidades (SI). Este módulo consolida a análise dimensional e as regras exatas de conversão entre unidades de tempo, frequência, taxa de transferência e capacidade de armazenamento.",
       "objectives": [
         "Converter capacidades de memória e armazenamento entre prefixos decimais SI e binários IEC sem perda de precisão.",
@@ -192,6 +193,7 @@
       "id": 2,
       "sidebarTitle": "Desempenho e Amdahl",
       "fullTitle": "Componentes, Paradigmas e Desempenho Computacional",
+      "simulator": "amdahl-calculator",
       "hook": "Durante décadas, os consumidores avaliaram computadores apenas pela frequência de relógio (o mito dos Megahertz), ignorando que a arquitetura interna, o conjunto de instruções e os limites térmicos determinam a velocidade real de um programa. Quando o escalamento da frequência atingiu a barreira da energia (Power Wall), a indústria transitou para arquiteturas multicore, trazendo à tona os limites fundamentais do paralelismo previstos pela Lei de Amdahl. Este módulo formaliza as métricas de desempenho da CPU, a potência dinâmica CMOS, os benchmarks normalizados (SPEC) e a análise quantitativa da escalabilidade paralela.",
       "objectives": [
         "Calcular o tempo de execução da CPU, o CPI, a taxa de instruções por segundo (IPS) e o SPECratio perante alterações simultâneas de compilador, arquitetura e frequência.",
