@@ -9,6 +9,47 @@
 const DISCLAIMER_TEXT =
   "Ferramenta independente de apoio ao estudo desenvolvida por Paulo Moura · Sem afiliação oficial com a Universidade Aberta.";
 
+const DEFAULT_ACCENT = "#10B981";
+const THEME_STORAGE_KEY = "uab_theme";
+
+const SUN_ICON_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const MOON_ICON_SVG =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+function hexToRgb(hex) {
+  const clean = String(hex || "").trim().replace(/^#/, "");
+  if (!/^[0-9a-f]{6}$/i.test(clean)) return { r: 16, g: 185, b: 129, str: "16, 185, 129" };
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return { r, g, b, str: `${r}, ${g}, ${b}` };
+}
+
+function computeAccentInk(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const lin = (c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  return lum > 0.32 ? "#0B1222" : "#FFFFFF";
+}
+
+function darkenHex(hex, factor = 0.72) {
+  const { r, g, b } = hexToRgb(hex);
+  const clamp = (n) => Math.max(0, Math.min(255, Math.round(n * factor)));
+  const toHex = (n) => clamp(n).toString(16).padStart(2, "0");
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+function lightenHex(hex, mix = 0.42) {
+  const { r, g, b } = hexToRgb(hex);
+  const blend = (n) => Math.max(0, Math.min(255, Math.round(n + (255 - n) * mix)));
+  const toHex = (n) => blend(n).toString(16).padStart(2, "0");
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
 function readBraceGroup(str, startIdx) {
   if (startIdx >= str.length || str[startIdx] !== "{") return null;
   let depth = 0;
@@ -220,8 +261,83 @@ document.addEventListener("DOMContentLoaded", () => {
   const lightboxBody = document.getElementById("lightbox-body");
   const ethicsModal = document.getElementById("ethics-modal");
   const ethicsModalClose = document.getElementById("ethics-modal-close");
+  const readingProgress = document.getElementById("reading-progress");
+  const readingProgressFill = document.getElementById("reading-progress-fill");
 
   let lastEthicsTrigger = null;
+  let currentTheme = "dark";
+  let readingRafPending = false;
+
+  function applyUcAccent(accentHex) {
+    const hex = /^#[0-9a-f]{6}$/i.test(String(accentHex || "").trim())
+      ? String(accentHex).trim()
+      : DEFAULT_ACCENT;
+    const rgb = hexToRgb(hex);
+    const rootStyle = document.documentElement && document.documentElement.style;
+    if (!rootStyle || typeof rootStyle.setProperty !== "function") return;
+    rootStyle.setProperty("--uc-accent", hex);
+    rootStyle.setProperty("--uc-accent-rgb", rgb.str);
+    rootStyle.setProperty("--uc-accent-ink", computeAccentInk(hex));
+    rootStyle.setProperty("--uc-accent-light", lightenHex(hex, 0.42));
+    rootStyle.setProperty("--uc-accent-dark", darkenHex(hex, 0.72));
+  }
+
+  function syncThemeButtons() {
+    const isLight = currentTheme === "light";
+    const icon = isLight ? MOON_ICON_SVG : SUN_ICON_SVG;
+    const label = isLight ? "Mudar para modo escuro" : "Mudar para modo claro";
+    document.querySelectorAll('[data-action="toggle-theme"]').forEach((btn) => {
+      btn.innerHTML = icon;
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+      btn.setAttribute("aria-pressed", String(isLight));
+    });
+  }
+
+  function applyTheme(theme, persist = false) {
+    currentTheme = theme === "light" ? "light" : "dark";
+    if (document.documentElement && typeof document.documentElement.setAttribute === "function") {
+      document.documentElement.setAttribute("data-theme", currentTheme);
+    }
+    if (persist) {
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+      } catch (_) {
+        // Ignora falhas de armazenamento
+      }
+    }
+    syncThemeButtons();
+  }
+
+  function initTheme() {
+    let saved = null;
+    try {
+      saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    } catch (_) {}
+    applyTheme(saved === "light" ? "light" : "dark", false);
+  }
+
+  function updateReadingProgress() {
+    readingRafPending = false;
+    if (!readingProgress || !readingProgressFill || readingProgress.classList.contains("hidden")) return;
+    const docEl = document.documentElement;
+    const scrollHeight = docEl ? docEl.scrollHeight : 0;
+    const innerH = window.innerHeight || 0;
+    const maxScroll = scrollHeight - innerH;
+    const scrollY = window.scrollY || 0;
+    const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollY / maxScroll) * 100)) : 0;
+    readingProgressFill.style.width = `${pct.toFixed(1)}%`;
+  }
+
+  function scheduleReadingProgress() {
+    if (readingRafPending) return;
+    readingRafPending = true;
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(updateReadingProgress);
+    } else {
+      updateReadingProgress();
+    }
+  }
 
   let catalogData = null;
   const courseCache = new Map();
@@ -244,6 +360,14 @@ document.addEventListener("DOMContentLoaded", () => {
     appShell.classList.toggle("hidden", name !== "app");
     if (resetProgressBtn) {
       resetProgressBtn.classList.toggle("hidden", !activeCourse);
+    }
+    if (readingProgress) {
+      readingProgress.classList.toggle("hidden", name !== "app");
+      if (name !== "app" && readingProgressFill) {
+        readingProgressFill.style.width = "0%";
+      } else {
+        scheduleReadingProgress();
+      }
     }
   }
 
@@ -402,6 +526,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const cardsHtml = courses.map((uc) => {
       const isActive = uc.status === "active";
+      const accent = /^#[0-9a-f]{6}$/i.test(String(uc.accent || "").trim()) ? uc.accent.trim() : DEFAULT_ACCENT;
+      const accentRgb = hexToRgb(accent).str;
+      const accentLight = lightenHex(accent, 0.42);
+      const accentDark = darkenHex(accent, 0.72);
+      const cardStyle = `--card-accent:${accent}; --card-accent-rgb:${accentRgb}; --card-accent-light:${accentLight}; --card-accent-dark:${accentDark};`;
+      const iconHtml = uc.icon ? `<span class="uc-icon-badge" aria-hidden="true">${uc.icon}</span>` : "";
+
       if (isActive) {
         const courseData = courseCache.get(uc.id);
         const courseId = courseData?.meta?.courseId || uc.id;
@@ -414,9 +545,12 @@ document.addEventListener("DOMContentLoaded", () => {
           : "Pronto a iniciar";
 
         return `
-          <button type="button" class="uc-card is-active" data-action="open-uc" data-uc="${escapeHtml(uc.id)}">
+          <button type="button" class="uc-card is-active" style="${cardStyle}" data-action="open-uc" data-uc="${escapeHtml(uc.id)}">
             <span class="uc-card-top">
-              <span class="uc-tag">${escapeHtml(uc.tag)}</span>
+              <span class="uc-card-head-left">
+                ${iconHtml}
+                <span class="uc-tag">${escapeHtml(uc.tag)}</span>
+              </span>
               <span class="uc-status uc-status-active">Disponível</span>
             </span>
             <span class="uc-card-title">${escapeHtml(uc.title)}</span>
@@ -435,9 +569,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       return `
-        <article class="uc-card is-soon" aria-disabled="true">
+        <article class="uc-card is-soon" style="${cardStyle}" aria-disabled="true">
           <div class="uc-card-top">
-            <span class="uc-tag">${escapeHtml(uc.tag)}</span>
+            <div class="uc-card-head-left">
+              ${iconHtml}
+              <span class="uc-tag">${escapeHtml(uc.tag)}</span>
+            </div>
             <span class="uc-status uc-status-soon">Em breve</span>
           </div>
           <h2 class="uc-card-title">${escapeHtml(uc.title)}</h2>
@@ -448,9 +585,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     portalContainer.innerHTML = `
       <header class="portal-header">
-        <div class="portal-header-meta">
-          <span class="pill-badge">Portal Multi-UC · LEI</span>
-          <span class="portal-year-tag">Ano letivo de referência: 2026/2027</span>
+        <div class="portal-header-top">
+          <div class="portal-header-meta">
+            <span class="pill-badge">Portal Multi-UC · LEI</span>
+            <span class="portal-year-tag">Ano letivo de referência: 2026/2027</span>
+          </div>
+          <button type="button" class="theme-toggle-btn theme-toggle-portal" data-action="toggle-theme" aria-label="Alternar tema claro/escuro" title="Alternar tema"></button>
         </div>
         <h1 class="portal-title">${escapeHtml(portalTitle)}</h1>
         <p class="portal-subtitle">${escapeHtml(portalSubtitle)}</p>
@@ -466,10 +606,12 @@ document.addEventListener("DOMContentLoaded", () => {
         <span>${escapeHtml(DISCLAIMER_TEXT)}</span>
         <button type="button" class="portal-legal-link" data-action="open-ethics" aria-haspopup="dialog" aria-controls="ethics-modal">Ética, Privacidade e Licença</button>
       </footer>`;
+    syncThemeButtons();
   }
 
   async function openPortal(token) {
     activeCourse = null;
+    applyUcAccent(DEFAULT_ACCENT);
     showScreen("portal");
     if (!catalogData) {
       portalContainer.innerHTML = `<p class="cover-subtitle" style="text-align:center;">A carregar catálogo de unidades curriculares…</p>`;
@@ -516,6 +658,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (token !== currentRouteToken) return;
+
+    if (catalogEntry && catalogEntry.accent) {
+      applyUcAccent(catalogEntry.accent);
+    } else {
+      applyUcAccent(DEFAULT_ACCENT);
+    }
 
     if (catalogEntry && catalogEntry.status === "coming-soon") {
       activeCourse = null;
@@ -576,7 +724,10 @@ document.addEventListener("DOMContentLoaded", () => {
     coverCard.innerHTML = `
       <div class="cover-top-row">
         <span class="pill-badge">${escapeHtml(meta.badge)}</span>
-        <button type="button" class="back-portal-btn" data-action="go-portal">← Todas as UCs</button>
+        <div class="cover-top-actions">
+          <button type="button" class="back-portal-btn" data-action="go-portal">← Todas as UCs</button>
+          <button type="button" class="theme-toggle-btn" data-action="toggle-theme" aria-label="Alternar tema claro/escuro" title="Alternar tema"></button>
+        </div>
       </div>
       <h1 class="cover-title">${escapeHtml(meta.title)}</h1>
       <p class="cover-subtitle">${escapeHtml(meta.subtitle)}</p>
@@ -589,6 +740,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <span class="cover-summary">${escapeHtml(meta.summaryLine)}</span>
       </div>
       <p class="cover-disclaimer">${escapeHtml(DISCLAIMER_TEXT)}</p>`;
+    syncThemeButtons();
   }
 
   function allModulesVisited() {
@@ -856,6 +1008,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderSidebar();
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (readingProgressFill) readingProgressFill.style.width = "0%";
+    scheduleReadingProgress();
   }
 
   function renderExam() {
@@ -882,7 +1036,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <span class="pill-badge">Avaliação Sumativa · Formato WISEflow</span>
           <h1 style="margin:0 0 0.6rem;">Simulado Final (${totalExamQuestions} Questões)</h1>
           <p style="color:var(--text-sec);">Teste o seu domínio transversal dos ${data.modules.length} módulos de ${escapeHtml(sidebarTitleText)} (${escapeHtml(sidebarSubtitleText)}). Cada questão apresenta feedback imediato e explicação detalhada.</p>
-          <p style="color:#6EE7B7; font-weight:600;">Critério de aprovação: mínimo de ${passScore} em ${totalExamQuestions} respostas corretas (${passPct}%).</p>
+          <p style="color:var(--accent-text); font-weight:600;">Critério de aprovação: mínimo de ${passScore} em ${totalExamQuestions} respostas corretas (${passPct}%).</p>
           <button type="button" class="btn btn-primary" data-action="start-exam">Iniciar Simulado →</button>
         </div>`;
     } else if (state.exam.phase === "question") {
@@ -922,7 +1076,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const missedModules = [...new Set(missed.map((r) => r.question.moduleId))];
 
       const errLogHtml = missed.length === 0
-        ? `<p style="color:#6EE7B7; margin:0;">Excelente! Não registou erros nesta sessão.</p>`
+        ? `<p style="color:var(--accent-text); margin:0;">Excelente! Não registou erros nesta sessão.</p>`
         : `<ul style="margin:0.5rem 0 1rem; padding-left:1.2rem; color:var(--text-sec);">
             ${missed.map((r) => `<li style="margin-bottom:0.45rem;"><strong>${escapeHtml(r.question.topic)}:</strong> ${formatMath(r.question.errorRule)}</li>`).join("")}
            </ul>
@@ -930,7 +1084,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const reviewHtml = state.exam.records.map((r, i) => `
         <div class="review-item ${r.isCorrect ? "ok" : "err"}">
-          <div style="font-weight:700; margin-bottom:0.35rem; color:${r.isCorrect ? "#6EE7B7" : "#FCA5A5"};">
+          <div style="font-weight:700; margin-bottom:0.35rem; color:${r.isCorrect ? "var(--accent-text)" : "var(--red-text)"};">
             Questão ${i + 1} (${r.isCorrect ? "Correta" : "Incorreta"}) · ${escapeHtml(r.question.topic)}
           </div>
           <p style="margin:0 0 0.4rem;">${formatMath(r.question.question)}</p>
@@ -966,7 +1120,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
 
         <div class="card" style="border-left:4px solid var(--amber);">
-          <h2 style="margin:0 0 0.6rem; font-size:1.1rem; color:#FDE68A;">Caderno de Erros desta Sessão</h2>
+          <h2 style="margin:0 0 0.6rem; font-size:1.1rem; color:var(--amber-text);">Caderno de Erros desta Sessão</h2>
           ${errLogHtml}
         </div>
 
@@ -975,6 +1129,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     renderSidebar();
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (readingProgressFill) readingProgressFill.style.width = "0%";
+    scheduleReadingProgress();
   }
 
   function normalizeVal(v) {
@@ -1031,6 +1187,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const el = e.target.closest("[data-action]");
     if (!el) return;
     const action = el.dataset.action;
+
+    if (action === "toggle-theme") {
+      applyTheme(currentTheme === "light" ? "dark" : "light", true);
+      return;
+    }
 
     if (action === "open-ethics") {
       openEthicsModal(el);
@@ -1269,6 +1430,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  /* Barra de progresso de leitura no scroll */
+  window.addEventListener("scroll", scheduleReadingProgress, { passive: true });
+  window.addEventListener("resize", scheduleReadingProgress, { passive: true });
+
   /* Navegação Avançar / Recuar do navegador */
   window.addEventListener("popstate", () => {
     closeDrawer();
@@ -1277,5 +1442,6 @@ document.addEventListener("DOMContentLoaded", () => {
     syncRouteFromUrl();
   });
 
+  initTheme();
   syncRouteFromUrl();
 });

@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal de Apoio ao Estudo · LEI</title>
+  <script>
+    try {
+      var t = localStorage.getItem("uab_theme");
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    } catch (_) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,6 +18,10 @@
   <script src="js/engine.js" defer></script>
 </head>
 <body>
+  <!-- Barra fina de progresso de leitura (ativa dentro das UCs) -->
+  <div id="reading-progress" class="reading-progress hidden" aria-hidden="true">
+    <div id="reading-progress-fill" class="reading-progress-fill"></div>
+  </div>
   <!-- Portal Multi-UC -->
   <section id="portal-screen" class="portal-screen hidden" aria-label="Portal de Unidades Curriculares">
     <svg class="cover-bg-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -34,7 +44,7 @@
       <defs>
         <pattern id="circuit-grid" width="80" height="80" patternUnits="userSpaceOnUse">
           <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#94A3B8" stroke-width="0.8"/>
-          <circle cx="0" cy="0" r="2.5" fill="#10B981"/>
+          <circle cx="0" cy="0" r="2.5" fill="var(--uc-accent, #10B981)"/>
         </pattern>
       </defs>
       <rect width="1200" height="800" fill="url(#circuit-grid)"/>
@@ -49,7 +59,10 @@
     <div id="drawer-backdrop" class="drawer-backdrop" data-action="close-drawer"></div>
     <aside id="sidebar" class="sidebar" aria-label="Navegação do curso">
       <div class="sidebar-header">
-        <button type="button" class="back-portal-btn back-portal-sidebar" data-action="go-portal">← Todas as UCs</button>
+        <div class="sidebar-top-row">
+          <button type="button" class="back-portal-btn" data-action="go-portal">← Todas as UCs</button>
+          <button type="button" class="theme-toggle-btn" data-action="toggle-theme" aria-label="Alternar tema claro/escuro" title="Alternar tema"></button>
+        </div>
         <p id="sidebar-brand" class="sidebar-brand"></p>
         <p id="sidebar-uc" class="sidebar-uc"></p>
         <div class="progress-meta">
