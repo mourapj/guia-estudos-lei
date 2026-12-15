@@ -14,7 +14,8 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function formatPtInt(bigVal) {
@@ -412,7 +413,9 @@
     shell.addEventListener("click", (e) => {
       const widthBtn = e.target.closest("[data-bc-width]");
       if (widthBtn) {
-        saved.width = Number(widthBtn.dataset.bcWidth);
+        const nextWidth = Number(widthBtn.dataset.bcWidth);
+        if (![4, 8, 16, 32].includes(nextWidth)) return;
+        saved.width = nextWidth;
         saved.sourceBase = 10;
         saved.rawInput = decInput.value;
         syncFromCurrentRaw();
@@ -439,7 +442,9 @@
 
       const bitBtn = e.target.closest("[data-bc-toggle-bit]");
       if (bitBtn) {
-        const bitPos = BigInt(bitBtn.dataset.bcToggleBit);
+        const rawPos = Number(bitBtn.dataset.bcToggleBit);
+        if (!Number.isInteger(rawPos) || rawPos < 0 || rawPos >= saved.width) return;
+        const bitPos = BigInt(rawPos);
         const bounds = getBounds(saved.width, saved.signed);
         const curUnsigned = saved.value < 0n ? (saved.value + bounds.mod) : saved.value;
         const nextUnsigned = curUnsigned ^ (1n << bitPos);
@@ -796,15 +801,15 @@
     renderAmdahl();
   }
 
-  const REGISTRY = {
+  const REGISTRY = Object.assign(Object.create(null), {
     "base-converter": mountBaseConverter,
     "amdahl-calculator": mountAmdahlCalculator
-  };
+  });
 
   global.UAbSimulators = {
     mount(container, simulatorId) {
-      if (!container || !simulatorId) return false;
-      const factory = REGISTRY[simulatorId];
+      if (!container || typeof simulatorId !== "string" || !simulatorId) return false;
+      const factory = Object.prototype.hasOwnProperty.call(REGISTRY, simulatorId) ? REGISTRY[simulatorId] : null;
       if (typeof factory !== "function") {
         container.innerHTML = `<p class="sim-metric-warn">Simulador "${escapeHtml(simulatorId)}" não encontrado.</p>`;
         return false;

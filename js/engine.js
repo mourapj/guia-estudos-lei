@@ -138,7 +138,12 @@ function formatMath(html) {
 }
 
 function escapeHtml(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function htmlToPlainMath(s) {
@@ -403,6 +408,9 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadCourseData(ucId, dataFile) {
     if (courseCache.has(ucId)) return courseCache.get(ucId);
     const path = dataFile || `data/${encodeURIComponent(ucId)}.json`;
+    if (!/^data\/[a-z0-9_-]+\.json$/i.test(path)) {
+      throw new Error("Caminho de ficheiro de dados inválido.");
+    }
     const response = await fetch(path);
     if (!response.ok) {
       throw new Error(`HTTP ${response.status} ao obter ${path}`);
@@ -867,7 +875,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="trap-rule">Regra de Ouro: ${formatMath(t.rule)}</div>
       </div>`).join("");
 
-    const videoHtml = mod.video ? `
+    const hasValidVideo = Boolean(mod.video && /^[a-zA-Z0-9_-]{11}$/.test(String(mod.video.id || "")));
+    const videoHtml = hasValidVideo ? `
       <h2 class="section-heading"><span class="sec-badge">▶</span> Vídeo de Apoio</h2>
       <div class="card">
         <p style="margin:0; color:var(--text-sec);">${formatMath(mod.video.intro)}</p>
@@ -875,6 +884,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <iframe
             src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(mod.video.id)}?rel=0"
             title="${escapeHtml(mod.video.title)}"
+            referrerpolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowfullscreen
             loading="lazy"
@@ -1208,7 +1218,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (action === "open-uc") {
       const ucId = (el.dataset.uc || "").trim().toLowerCase();
-      if (!ucId) return;
+      if (!ucId || !/^[a-z0-9_-]+$/i.test(ucId)) return;
       closeDrawer();
       closeLightbox();
       closeEthicsModal({ restoreFocus: false });
