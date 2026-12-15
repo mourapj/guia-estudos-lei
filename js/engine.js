@@ -218,6 +218,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const lightbox = document.getElementById("lightbox");
   const lightboxTitle = document.getElementById("lightbox-title");
   const lightboxBody = document.getElementById("lightbox-body");
+  const ethicsModal = document.getElementById("ethics-modal");
+  const ethicsModalClose = document.getElementById("ethics-modal-close");
+
+  let lastEthicsTrigger = null;
 
   let catalogData = null;
   const courseCache = new Map();
@@ -444,15 +448,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     portalContainer.innerHTML = `
       <header class="portal-header">
-        <span class="pill-badge">Portal Multi-UC · LEI</span>
+        <div class="portal-header-meta">
+          <span class="pill-badge">Portal Multi-UC · LEI</span>
+          <span class="portal-year-tag">Ano letivo de referência: 2026/2027</span>
+        </div>
         <h1 class="portal-title">${escapeHtml(portalTitle)}</h1>
         <p class="portal-subtitle">${escapeHtml(portalSubtitle)}</p>
       </header>
+      <aside class="portal-framing-box" aria-label="Enquadramento pedagógico e transparência">
+        <p>Estes guias não substituem o estudo atento dos Recursos Formativos (RF) nem a prática sistemática indispensável para consolidar a matéria. Concebidos como um fio condutor para articular as diversas fontes e a estrutura de cada unidade curricular, têm como propósito apoiar a organização da aprendizagem, sem substituir o papel da Universidade Aberta nem dos seus docentes.</p>
+        <p>O portal e os respetivos conteúdos foram desenvolvidos com o auxílio de Inteligência Artificial (IA) e objeto de revisão humana. Apesar desse cuidado, podem conter imprecisões ou erros; caso detete algum, agradeço a sua identificação na secção de <a class="portal-inline-link" href="https://github.com/mourapj/guia-estudos-lei/issues" target="_blank" rel="noopener noreferrer">Issues do repositório</a> para que possa ser revisto e corrigido.</p>
+      </aside>
       <div class="portal-grid">
         ${cardsHtml}
       </div>
       <footer class="portal-footer">
-        ${escapeHtml(DISCLAIMER_TEXT)}
+        <span>${escapeHtml(DISCLAIMER_TEXT)}</span>
+        <button type="button" class="portal-legal-link" data-action="open-ethics" aria-haspopup="dialog" aria-controls="ethics-modal">Ética, Privacidade e Licença</button>
       </footer>`;
   }
 
@@ -977,7 +989,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function closeLightbox() {
     lightbox.classList.add("hidden");
-    document.body.style.overflow = "";
+    if (!ethicsModal || ethicsModal.classList.contains("hidden")) {
+      document.body.style.overflow = "";
+    }
+  }
+
+  function openEthicsModal(triggerEl) {
+    if (!ethicsModal) return;
+    lastEthicsTrigger = triggerEl || document.activeElement;
+    ethicsModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    if (ethicsModalClose) ethicsModalClose.focus();
+  }
+
+  function closeEthicsModal(options = {}) {
+    if (!ethicsModal || ethicsModal.classList.contains("hidden")) return;
+    const { restoreFocus = true } = options;
+    ethicsModal.classList.add("hidden");
+    if (lightbox.classList.contains("hidden")) {
+      document.body.style.overflow = "";
+    }
+    if (restoreFocus && lastEthicsTrigger && typeof lastEthicsTrigger.focus === "function") {
+      lastEthicsTrigger.focus();
+    }
+    lastEthicsTrigger = null;
   }
 
   /* Delegação global de eventos */
@@ -986,11 +1021,25 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!el) return;
     const action = el.dataset.action;
 
+    if (action === "open-ethics") {
+      openEthicsModal(el);
+      return;
+    }
+    if (action === "close-ethics") {
+      closeEthicsModal();
+      return;
+    }
+    if (action === "close-ethics-backdrop" && e.target === ethicsModal) {
+      closeEthicsModal();
+      return;
+    }
+
     if (action === "open-uc") {
       const ucId = (el.dataset.uc || "").trim().toLowerCase();
       if (!ucId) return;
       closeDrawer();
       closeLightbox();
+      closeEthicsModal({ restoreFocus: false });
       if (resolveUcId() !== ucId) {
         pushUrlUc(ucId);
       }
@@ -1001,6 +1050,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (action === "go-portal") {
       closeDrawer();
       closeLightbox();
+      closeEthicsModal({ restoreFocus: false });
       if (resolveUcId() !== null) {
         pushUrlUc(null);
       }
@@ -1179,10 +1229,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  /* Suporte de teclado para abas (setas), zoom SVG (Enter/Space) e fecho do lightbox (ESC) */
+  /* Suporte de teclado para abas (setas), zoom SVG (Enter/Space) e fecho de modais (ESC) */
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !lightbox.classList.contains("hidden")) {
-      closeLightbox();
+    if (e.key === "Escape") {
+      if (ethicsModal && !ethicsModal.classList.contains("hidden")) {
+        closeEthicsModal();
+        return;
+      }
+      if (!lightbox.classList.contains("hidden")) {
+        closeLightbox();
+        return;
+      }
     }
     if (!activeCourse) return;
     if ((e.key === "Enter" || e.key === " ") && document.activeElement?.dataset?.action === "zoom-svg") {
@@ -1205,6 +1262,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("popstate", () => {
     closeDrawer();
     closeLightbox();
+    closeEthicsModal({ restoreFocus: false });
     syncRouteFromUrl();
   });
 

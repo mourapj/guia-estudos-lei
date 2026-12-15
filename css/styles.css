@@ -254,6 +254,29 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   margin-bottom: 2rem;
 }
 
+.portal-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.1rem;
+}
+
+.portal-header-meta .pill-badge {
+  margin-bottom: 0;
+}
+
+.portal-year-tag {
+  display: inline-block;
+  padding: 0.28rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
 .portal-title {
   font-size: clamp(1.85rem, 3.8vw, 2.65rem);
   line-height: 1.18;
@@ -266,6 +289,38 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   font-size: 1.06rem;
   margin: 0;
   max-width: 68ch;
+}
+
+.portal-framing-box {
+  background: rgba(15, 23, 42, 0.52);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.75rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.portal-framing-box p {
+  margin: 0 0 0.65rem;
+}
+
+.portal-framing-box p:last-child {
+  margin-bottom: 0;
+}
+
+.portal-inline-link {
+  color: var(--text-sec);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(148, 163, 184, 0.55);
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+
+.portal-inline-link:hover {
+  color: #6EE7B7;
+  text-decoration-color: #6EE7B7;
 }
 
 .portal-grid {
@@ -415,12 +470,37 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 }
 
 .portal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem 1.25rem;
   margin-top: 2rem;
   padding-top: 1.1rem;
   border-top: 1px solid var(--border);
   color: var(--text-muted);
   font-size: 0.84rem;
   line-height: 1.5;
+}
+
+.portal-legal-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-sec);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(148, 163, 184, 0.5);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+
+.portal-legal-link:hover {
+  color: #6EE7B7;
+  text-decoration-color: #6EE7B7;
 }
 
 /* Botão discreto de regresso ao Portal */
@@ -1016,6 +1096,43 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   max-height: 90vh;
   overflow-y: auto;
   padding: 1.25rem 1.4rem;
+}
+
+.modal-dialog-narrow {
+  max-width: 640px;
+  padding: 1.5rem 1.65rem;
+}
+
+.ethics-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.ethics-section {
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1.05rem;
+}
+
+.ethics-section h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  color: #6EE7B7;
+}
+
+.ethics-section p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-sec);
+}
+
+.ethics-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.15rem;
 }
 
 .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
