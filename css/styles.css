@@ -456,6 +456,32 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   line-height: 1.45;
 }
 
+.sidebar-disclaimer {
+  margin: 0;
+}
+
+.reset-progress-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  padding: 0.32rem 0.62rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.reset-progress-btn:hover {
+  color: #FCA5A5;
+  background: var(--red-bg);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
 .nav-group-label {
   font-size: 0.74rem;
   text-transform: uppercase;

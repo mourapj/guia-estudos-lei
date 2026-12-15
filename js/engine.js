@@ -200,6 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const sidebarUc = document.getElementById("sidebar-uc");
   const mobileUc = document.getElementById("mobile-uc");
   const sidebarNav = document.getElementById("sidebar-nav");
+  const resetProgressBtn = document.getElementById("reset-progress-btn");
   const mainContent = document.getElementById("main-content");
   const lightbox = document.getElementById("lightbox");
   const lightboxTitle = document.getElementById("lightbox-title");
@@ -224,6 +225,9 @@ document.addEventListener("DOMContentLoaded", () => {
     portalScreen.classList.toggle("hidden", name !== "portal");
     coverScreen.classList.toggle("hidden", name !== "cover");
     appShell.classList.toggle("hidden", name !== "app");
+    if (resetProgressBtn) {
+      resetProgressBtn.classList.toggle("hidden", !activeCourse);
+    }
   }
 
   function pushUrlUc(ucId) {
@@ -298,6 +302,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!activeCourse) return;
     try {
       window.localStorage.removeItem(activeCourse.storageKey);
+      const ucKey = `uab_progress_${activeCourse.ucId}`;
+      if (ucKey !== activeCourse.storageKey) {
+        window.localStorage.removeItem(ucKey);
+      }
     } catch (_) {
       // Ignora falhas de armazenamento
     }
@@ -1099,6 +1107,25 @@ document.addEventListener("DOMContentLoaded", () => {
       copyText(md);
       el.textContent = "Copiado em Markdown!";
       setTimeout(() => { el.textContent = "Copiar Caderno de Erros (Markdown)"; }, 1800);
+    } else if (action === "reset-progress") {
+      const confirmed = window.confirm(
+        "Tens a certeza de que pretendes apagar todo o teu progresso nesta unidade curricular e recomeçar do início?"
+      );
+      if (!confirmed) return;
+      closeDrawer();
+      closeLightbox();
+      clearProgress();
+      state.started = false;
+      state.view = "module";
+      state.moduleId = firstModuleId;
+      state.visited.clear();
+      state.examPassed = false;
+      state.activeTab = {};
+      state.exam = { phase: "intro", index: 0, questions: [], records: [], answered: false };
+      renderSidebar();
+      renderCover();
+      showScreen("cover");
+      window.scrollTo({ top: 0 });
     } else if (action === "reset-course") {
       state.visited.clear();
       state.examPassed = false;
