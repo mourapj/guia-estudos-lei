@@ -4,7 +4,7 @@
   "courses": [
     {
       "id": "sc",
-      "tag": "UC 21174 · LEI",
+      "tag": "UC 21174 · LEI · 1.º Semestre",
       "title": "Sistemas Computacionais",
       "status": "active",
       "dataFile": "data/sc.json",
@@ -12,7 +12,7 @@
     },
     {
       "id": "mf",
-      "tag": "LEI · 1.º Semestre",
+      "tag": "LEI · 2.º Semestre",
       "title": "Matemática Finita",
       "status": "coming-soon",
       "dataFile": "data/mf.json",
@@ -20,7 +20,7 @@
     },
     {
       "id": "epe",
-      "tag": "LEI · 1.º Semestre",
+      "tag": "LEI · 2.º Semestre",
       "title": "Elementos de Probabilidades e Estatística",
       "status": "coming-soon",
       "dataFile": "data/epe.json",
