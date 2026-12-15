@@ -264,7 +264,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       <div class="cover-actions">
         <button type="button" class="btn btn-primary" data-action="start-course">${startLabel}</button>
         <span class="cover-summary">${escapeHtml(meta.summaryLine)}</span>
-      </div>`;
+      </div>
+      <p class="cover-disclaimer">Ferramenta independente de apoio ao estudo desenvolvida por Paulo Moura · Sem afiliação oficial com a Universidade Aberta.</p>`;
   }
 
   function allModulesVisited() {
