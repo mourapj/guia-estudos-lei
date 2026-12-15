@@ -84,6 +84,130 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 .math-inline sup, .math-display sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
 .math-inline sub, .math-display sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
 
+/* Notação Matemática em HTML Semântico (ex.: Matemática Finita) */
+.math-block {
+  display: block;
+  text-align: center;
+  margin: 1rem 0;
+  padding: 0.85rem 1.1rem;
+  background: rgba(11, 17, 32, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.96rem;
+  line-height: 1.85;
+  color: #F8FAFC;
+  overflow-x: auto;
+}
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.18em;
+  font-size: 0.88em;
+  line-height: 1.15;
+}
+
+.frac > span:first-child {
+  padding: 0 0.24em 0.08em;
+  border-bottom: 1.2px solid currentColor;
+}
+
+.frac > span:last-child {
+  padding: 0.08em 0.24em 0;
+}
+
+.binom {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.14em;
+  line-height: 1.1;
+}
+
+.binom::before {
+  content: '(';
+  font-size: 1.75em;
+  font-weight: 300;
+  line-height: 0.9;
+  margin-right: 0.06em;
+}
+
+.binom::after {
+  content: ')';
+  font-size: 1.75em;
+  font-weight: 300;
+  line-height: 0.9;
+  margin-left: 0.06em;
+}
+
+.binom-inner {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.78em;
+  line-height: 1.15;
+}
+
+.stirling-brace::before { content: '{'; }
+.stirling-brace::after { content: '}'; }
+.stirling-bracket::before { content: '['; }
+.stirling-bracket::after { content: ']'; }
+
+.fall {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dict-domain {
+  margin: 0.55rem 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+/* Vídeo de Apoio */
+.video-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  margin-top: 0.85rem;
+}
+
+.video-wrapper iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.video-fallback-link {
+  color: #6EE7B7;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.video-fallback-link:hover {
+  text-decoration: underline;
+}
+
 /* Botões */
 .btn {
   display: inline-flex;

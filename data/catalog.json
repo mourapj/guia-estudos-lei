@@ -12,9 +12,9 @@
     },
     {
       "id": "mf",
-      "tag": "LEI · 2.º Semestre",
+      "tag": "UC 21082 · LEI · 2.º Semestre",
       "title": "Matemática Finita",
-      "status": "coming-soon",
+      "status": "active",
       "dataFile": "data/mf.json",
       "summary": "Lógica proposicional e de predicados, teoria de conjuntos, relações, grafos e combinatória."
     },

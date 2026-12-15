@@ -1,0 +1,1154 @@
+{
+  "meta": {
+    "courseId": "mf",
+    "sidebarTitle": "Matemática Finita",
+    "sidebarSubtitle": "Apoio à UC 21082 · LEI",
+    "passScore": 8,
+    "errorNotebookTitle": "Caderno de Erros — Matemática Finita (UC 21082)",
+    "badge": "Matemática Finita (UC 21082) · LEI (UAb)",
+    "title": "Matemática Finita: Domínio Rigoroso",
+    "subtitle": "Combinatória, Cálculo Finito, Recorrências e Funções Geradoras · UC 21082 · Universidade Aberta",
+    "summaryLine": "7 Módulos Interativos · Prática Guiada & Lacunas · Simulado Final (10 Questões)",
+    "objectives": [
+      "Classificar problemas de contagem finita através da Tabela dos Doze Caminhos, de bijeções explícitas e do Princípio da Inclusão-Exclusão, aplicando fórmulas exatas sem sobrecontagem.",
+      "Analisar somatórios discretos mediante o operador diferença finita Δ, potências fatoriais descendentes e somação por partes para deduzir formas fechadas verificáveis.",
+      "Avaliar relações de recorrência lineares (homogéneas e não homogéneas com ressonância) e validar soluções fechadas através de Indução Forte e verificação em casos pequenos.",
+      "Formular modelos algébricos com Funções Geradoras Ordinárias e Exponenciais para extrair coeficientes [x<sup>n</sup>] em problemas com restrições múltiplas e convoluções.",
+      "Diagnosticar erros subtis em demonstrações matemáticas, manipulações de índices e gralhas editoriais, garantindo rigor de nível universitário em provas escritas."
+    ]
+  },
+  "sections": [
+    {
+      "label": "Fundações e Contagem",
+      "moduleIds": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "label": "Cálculo e Recorrências",
+      "moduleIds": [
+        4,
+        5
+      ]
+    },
+    {
+      "label": "Séries e Unificação",
+      "moduleIds": [
+        6,
+        7
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": 1,
+      "sidebarTitle": "Fundações e Provas",
+      "fullTitle": "Bloco 0: Fundações de Lógica, Notação Matemática e Estratégias de Demonstração",
+      "hook": "Em Engenharia Informática, testar um algoritmo para mil entradas não prova que este funciona para todas as entradas possíveis: basta um único contraexemplo para comprometer um sistema crítico. A matemática discreta fornece a arquitetura lógica necessária para substituir a intuição empírica por garantias absolutas sobre conjuntos finitos e infinitos numeráveis. Este módulo estabelece a gramática formal da unidade curricular, cobrindo quantificadores, leitura fluente de notação de conjuntos, estratégias canónicas de demonstração (direta, contraposição, redução ao absurdo e Princípio dos Cacifos) e o rigor estrutural da Indução Matemática fraca e forte.",
+      "objectives": [
+        "Distinguir e aplicar demonstrações diretas, por contraposição, por redução ao absurdo e pelo Princípio dos Cacifos em proposições sobre conjuntos finitos.",
+        "Construir demonstrações rigorosas por Indução Matemática (fraca e forte), separando formalmente base, hipótese e passo indutivo."
+      ],
+      "video": {
+        "id": "F8H9hokuwPc",
+        "title": "Matemática Discreta Aula 01 - Conjuntos e Indução",
+        "channel": "Prof. Rick Rischter (UNIFEI)",
+        "langNote": "Aula universitária em português.",
+        "intro": "Esta aula universitária demonstra passo a passo a transição entre a notação formal de conjuntos, somatórios e a mecânica visual da Indução Matemática fraca e forte (incluindo Fibonacci)."
+      },
+      "concepts": [
+        {
+          "title": "Estratégias de Prova",
+          "prose": "<p>Para demonstrar uma implicação P ⇒ Q, existem três vias canónicas que deve declarar explicitamente no início da prova. Na <strong>prova direta</strong>, assume-se P como verdadeiro e deduz-se Q por passos lógicos válidos. Na <strong>contraposição</strong>, aproveita-se a equivalência lógica (P ⇒ Q) ≡ (¬Q ⇒ ¬P): assume-se que Q é falso e conclui-se que P também é falso. Na <strong>redução ao absurdo</strong> (contradição), assume-se P ∧ ¬Q e deriva-se uma impossibilidade lógica (como R ∧ ¬R ou um inteiro estritamente entre 0 e 1). Em provas de existência em conjuntos finitos, o <strong>Princípio dos Cacifos</strong> (ou da Gaiola dos Pombos) afirma que, ao distribuir n objetos por k caixas, pelo menos uma caixa contém no mínimo ⌈n / k⌉ objetos.</p>",
+          "type": "svg",
+          "caption": "Arquitetura lógica da Indução Fraca face à Indução Forte.",
+          "svg": "<svg viewBox=\"0 0 600 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Esquema da Indução Fraca vs. Indução Forte\">\n          <rect x=\"0\" y=\"0\" width=\"600\" height=\"250\" rx=\"10\" fill=\"#ffffff\"/>\n          <text x=\"20\" y=\"28\" font-family=\"Inter, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1e1b4b\">Indução Fraca: P(k) implica P(k+1)</text>\n          <rect x=\"20\" y=\"44\" width=\"76\" height=\"44\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"2\"/>\n          <text x=\"58\" y=\"71\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" font-weight=\"600\" fill=\"#047857\">P(1)</text>\n          <path d=\"M 98 66 L 136 66\" stroke=\"#4f46e5\" stroke-width=\"2\" marker-end=\"url(#arrIndigo)\"/>\n          <rect x=\"140\" y=\"44\" width=\"76\" height=\"44\" rx=\"8\" fill=\"#eef2ff\" stroke=\"#4f46e5\" stroke-width=\"1.8\"/>\n          <text x=\"178\" y=\"71\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" fill=\"#1e1b4b\">P(2)</text>\n          <path d=\"M 218 66 L 256 66\" stroke=\"#4f46e5\" stroke-width=\"2\"/>\n          <text x=\"285\" y=\"71\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"16\" fill=\"#64748b\">...</text>\n          <path d=\"M 314 66 L 352 66\" stroke=\"#4f46e5\" stroke-width=\"2\"/>\n          <rect x=\"356\" y=\"44\" width=\"84\" height=\"44\" rx=\"8\" fill=\"#eef2ff\" stroke=\"#4f46e5\" stroke-width=\"2\"/>\n          <text x=\"398\" y=\"71\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" font-weight=\"600\" fill=\"#1e1b4b\">P(k)</text>\n          <path d=\"M 442 66 L 486 66\" stroke=\"#4f46e5\" stroke-width=\"2.2\"/>\n          <polygon points=\"484,61 494,66 484,71\" fill=\"#4f46e5\"/>\n          <rect x=\"496\" y=\"44\" width=\"84\" height=\"44\" rx=\"8\" fill=\"#1e1b4b\"/>\n          <text x=\"538\" y=\"71\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" font-weight=\"600\" fill=\"#ffffff\">P(k+1)</text>\n\n          <line x1=\"20\" y1=\"118\" x2=\"580\" y2=\"118\" stroke=\"#e2e8f0\" stroke-width=\"1.5\" stroke-dasharray=\"5 5\"/>\n\n          <text x=\"20\" y=\"146\" font-family=\"Inter, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1e1b4b\">Indução Forte: todos P(1), ..., P(k) suportam P(k+1)</text>\n          <rect x=\"20\" y=\"164\" width=\"420\" height=\"62\" rx=\"10\" fill=\"#eef2ff\" stroke=\"#4f46e5\" stroke-width=\"1.8\" stroke-dasharray=\"6 4\"/>\n          <rect x=\"34\" y=\"176\" width=\"68\" height=\"38\" rx=\"6\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n          <text x=\"68\" y=\"200\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"12\" fill=\"#047857\">P(1)</text>\n          <rect x=\"114\" y=\"176\" width=\"68\" height=\"38\" rx=\"6\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n          <text x=\"148\" y=\"200\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"12\" fill=\"#047857\">P(2)</text>\n          <text x=\"225\" y=\"200\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"14\" fill=\"#475569\">... todos ...</text>\n          <rect x=\"274\" y=\"176\" width=\"70\" height=\"38\" rx=\"6\" fill=\"#ffffff\" stroke=\"#4f46e5\" stroke-width=\"1.5\"/>\n          <text x=\"309\" y=\"200\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"12\" fill=\"#1e1b4b\">P(k-1)</text>\n          <rect x=\"356\" y=\"176\" width=\"70\" height=\"38\" rx=\"6\" fill=\"#ffffff\" stroke=\"#4f46e5\" stroke-width=\"1.5\"/>\n          <text x=\"391\" y=\"200\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"12\" fill=\"#1e1b4b\">P(k)</text>\n          <path d=\"M 442 195 L 486 195\" stroke=\"#059669\" stroke-width=\"2.5\"/>\n          <polygon points=\"484,190 494,195 484,200\" fill=\"#059669\"/>\n          <rect x=\"496\" y=\"173\" width=\"84\" height=\"44\" rx=\"8\" fill=\"#059669\"/>\n          <text x=\"538\" y=\"200\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#ffffff\">P(k+1)</text>\n        </svg>"
+        },
+        {
+          "title": "Indução Fraca vs. Forte",
+          "prose": "<p>A Indução Matemática permite provar que uma propriedade P(n) vale para todo o natural n ≥ n<sub>0</sub>. Uma demonstração rigorosa obriga a separar três blocos: (a) <strong>Base de Indução</strong>, onde se verifica P(n<sub>0</sub>) diretamente; (b) <strong>Hipótese de Indução (HI)</strong>, onde se assume P(k) (indução fraca) ou ∀j ∈ {n<sub>0</sub>, …, k}, P(j) (indução forte); e (c) <strong>Passo Indutivo</strong>, onde se prova P(k + 1) usando a HI. Sempre que uma recorrência dependa de dois ou mais termos anteriores (como u<sub>n</sub> = 3u<sub>n−1</sub> − 2u<sub>n−2</sub>), a indução fraca não chega: é obrigatório usar <strong>Indução Forte</strong> e verificar tantos casos base quantos a ordem da recorrência.</p>",
+          "type": "code",
+          "lang": "Python · verificacao_inducao_forte.py",
+          "code": "# Verificação empírica da recorrência (Biggs, Ex. 1.4.3):\n# u_1 = 3, u_2 = 5, u_n = 3*u_{n-1} - 2*u_{n-2}  =>  u_n = 2^n + 1\n\nu = {1: 3, 2: 5}\nfor n in range(3, 8):\n    u[n] = 3 * u[n - 1] - 2 * u[n - 2]\n\nfor n in range(1, 8):\n    fechada = (2 ** n) + 1\n    assert u[n] == fechada, f\"Erro em n={n}\"\n    print(f\"n={n}: recorrencia={u[n]:3d} | fechada={fechada:3d} [OK]\")"
+        },
+        {
+          "title": "Quantificadores e Conjuntos",
+          "prose": "<p>A fluência na leitura de proposições evita erros fatais de interpretação. O quantificador universal ∀x ∈ A, P(x) exige que P(x) seja verdadeiro para todos os elementos de A; a sua negação é ∃x ∈ A, ¬P(x) (basta um único contraexemplo). O quantificador existencial ∃x ∈ A, P(x) nega-se como ∀x ∈ A, ¬P(x). Em Matemática Finita, o conjunto padrão dos primeiros n naturais positivos denota-se por [n] = {1, 2, …, n} (com [0] = ∅), e a cardinalidade de um conjunto finito X escreve-se #X ou |X|. O Teorema Fundamental das Cardinalidades Finitas (André & Ferreira, p. 24) garante que não existe bijeção entre [n] e [m] se n ≠ m.</p>",
+          "type": "code",
+          "lang": "Python · cacifos_contraexemplo.py",
+          "code": "import math\n\n# Princípio dos Cacifos Generalizado:\n# Com n objetos em k caixas, existe caixa com >= ceil(n/k) objetos.\nfor n, k in [(13, 12), (25, 12), (37, 12), (100, 9)]:\n    minimo_garantido = math.ceil(n / k)\n    print(f\"n={n:3d} objetos, k={k:2d} caixas => pelo menos {minimo_garantido} numa caixa\")\n\n# Contraexemplo a \"para todo n>=1, n^2 + n + 41 é primo\":\ndef eh_primo(m):\n    return m > 1 and all(m % d != 0 for d in range(2, int(m**0.5) + 1))\n\nfor n in range(1, 45):\n    val = n * n + n + 41\n    if not eh_primo(val):\n        print(f\"Contraexemplo encontrado em n={n}: {val} = 41 * {val // 41}\")\n        break"
+        }
+      ],
+      "dictionary": [
+        {
+          "term": "∀x ∈ A, P(x)",
+          "read": "Para todo o x pertencente a A, verifica-se P de x",
+          "def": "Quantificador universal: afirma que a propriedade P é satisfeita sem exceção por cada elemento do domínio A.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Lógica de predicados; nega-se por um único contraexemplo.</p>"
+        },
+        {
+          "term": "∃x ∈ A, P(x)",
+          "read": "Existe pelo menos um x pertencente a A tal que P de x",
+          "def": "Quantificador existencial: afirma que o conjunto de verdade de P em A é não vazio.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Lógica de predicados; prova-se exibindo um exemplo ou pelo Princípio dos Cacifos.</p>"
+        },
+        {
+          "term": "[n]",
+          "read": "Conjunto canónico de um a ene",
+          "def": "Abreviação padrão em André & Ferreira para o conjunto finito {1, 2, …, n}, com [0] = ∅.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Cardinalidades finitas (n ∈ ℕ).</p>"
+        },
+        {
+          "term": "#X ou |X|",
+          "read": "Cardinalidade de X",
+          "def": "Número natural n tal que existe uma correspondência biunívoca (bijeção) entre X e [n].<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Conjuntos finitos; em infinitos numeráveis usa-se ℵ<sub>0</sub>.</p>"
+        },
+        {
+          "term": "⌈x⌉",
+          "read": "Teto de x (menor inteiro maior ou igual a x)",
+          "def": "Função teto que arredonda por excesso para o inteiro mais próximo; surge diretamente no Princípio dos Cacifos generalizado.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Domínio ℝ, contradomínio ℤ.</p>"
+        }
+      ],
+      "protocol": [
+        "Traduzir o enunciado para símbolos formais, identificando claramente as hipóteses (P), a tese (Q) e o domínio das variáveis (ℕ, ℤ ou [n]).",
+        "Declarar explicitamente a estratégia de prova na primeira linha (direta, contraposição, absurdo, Cacifos ou Indução).",
+        "Na Indução Matemática, verificar quantos termos anteriores o passo indutivo consome: se usar k e k − 1, aplicar Indução Forte com 2 casos base.",
+        "Separar visualmente (a) Base de Indução, (b) Hipótese de Indução e (c) Passo Indutivo, assinalando exatamente onde a HI é invocada."
+      ],
+      "sanityCheck": "Testar a afirmação para n = 0, 1, 2 antes de iniciar a demonstração: se falhar num caso pequeno, o enunciado ou a fórmula fechada contém um erro e deve ser revisto de imediato.",
+      "worked": {
+        "title": "Prova por Indução Forte de uma Recorrência de 2.ª Ordem",
+        "body": "<p><strong>Enunciado:</strong> Mostre por Indução Forte que a sucessão definida por u<sub>1</sub> = 3, u<sub>2</sub> = 5 e u<sub>n</sub> = 3u<sub>n−1</sub> − 2u<sub>n−2</sub> (n ≥ 3) satisfaz u<sub>n</sub> = 2<sup>n</sup> + 1 para todo o n ≥ 1.</p>\n<p><strong>Estratégia declarada:</strong> Princípio da Indução Matemática Forte, pois o termo u<sub>k+1</sub> depende simultaneamente de u<sub>k</sub> e u<sub>k−1</sub>.</p><p><strong>(a) Base de Indução (n = 1 e n = 2):</strong> Para n = 1, temos 2<sup>1</sup> + 1 = 3 = u<sub>1</sub> (verdadeiro). Para n = 2, temos 2<sup>2</sup> + 1 = 5 = u<sub>2</sub> (verdadeiro). São necessários dois casos base para garantir que o passo indutivo começa em k ≥ 2.</p><p><strong>(b) Hipótese de Indução (HI):</strong> Seja k ≥ 2 arbitrário. Suponhamos que para todo o inteiro j com 1 ≤ j ≤ k, se verifica u<sub>j</sub> = 2<sup>j</sup> + 1.</p><p><strong>(c) Passo Indutivo (n = k + 1):</strong> Como k + 1 ≥ 3, podemos aplicar a definição recursiva e depois invocar a HI em j = k e j = k − 1:</p><div class=\"math-block\">u<sub>k+1</sub> = 3u<sub>k</sub> − 2u<sub>k−1</sub> =(HI) 3(2<sup>k</sup> + 1) − 2(2<sup>k−1</sup> + 1) = 3·2<sup>k</sup> + 3 − 2<sup>k</sup> − 2 = 2·2<sup>k</sup> + 1 = 2<sup>k+1</sup> + 1.</div><p><strong>Verificação numérica:</strong> Para n = 3, a recorrência dá 3(5) − 2(3) = 9 e a fórmula dá 2<sup>3</sup> + 1 = 9. Logo, pelo Princípio da Indução Forte, o resultado vale para todo o n ≥ 1.</p>"
+      },
+      "blanks": {
+        "intro": "Complete os passos-chave da prova por indução de que ∑<sub>i=1</sub><sup>n</sup> (2i − 1) = n<sup>2</sup> para todo o n ≥ 1.",
+        "items": [
+          {
+            "before": "1. Na Base de Indução (n = 1), o primeiro membro vale 2(1) − 1 e o segundo membro vale 1<sup>2</sup>. Qual é o valor comum?",
+            "after": "",
+            "expected": "1",
+            "variants": [
+              "1"
+            ],
+            "hint": "Para n = 1, a soma tem apenas a parcela 1, que coincide com 1<sup>2</sup> = 1."
+          },
+          {
+            "before": "2. No Passo Indutivo, separamos a última parcela de ∑<sub>i=1</sub><sup>k+1</sup> (2i − 1), obtendo ∑<sub>i=1</sub><sup>k</sup> (2i − 1) mais qual expressão em k?",
+            "after": "",
+            "expected": "2k+1",
+            "variants": [
+              "2k+1",
+              "2(k+1)-1",
+              "2*k+1"
+            ],
+            "hint": "Substituindo i por k + 1 em (2i − 1), obtém-se 2(k + 1) − 1 = 2k + 1."
+          },
+          {
+            "before": "3. Aplicando a Hipótese de Indução ao somatório até k, ficamos com k<sup>2</sup> + 2k + 1, que fatora em qual quadrado perfeito?",
+            "after": "",
+            "expected": "(k+1)^2",
+            "variants": [
+              "(k+1)^2",
+              "(k + 1)^2"
+            ],
+            "hint": "Recorde o quadrado da soma: k<sup>2</sup> + 2k + 1 = (k + 1)<sup>2</sup>."
+          }
+        ]
+      },
+      "lab": [
+        {
+          "q": "O que acontece se, na prova de u<sub>n</sub> = 2<sup>n</sup> + 1 (u<sub>n</sub> = 3u<sub>n−1</sub> − 2u<sub>n−2</sub>), verificarmos apenas o caso base n = 1 e omitirmos n = 2?",
+          "a": "O passo indutivo falha na transição de k = 1 para k + 1 = 2, pois a recorrência só é válida para n ≥ 3 e invocaria u<sub>0</sub>, que nem sequer está definido. Uma recorrência de ordem d exige sempre d casos base."
+        },
+        {
+          "q": "Num grupo de 25 estudantes, qual é o número mínimo de estudantes que nasceram obrigatoriamente no mesmo mês do ano?",
+          "a": "Pelo Princípio dos Cacifos Generalizado, com n = 25 objetos (estudantes) e k = 12 caixas (meses), pelo menos um mês tem ⌈25 / 12⌉ = 3 estudantes."
+        }
+      ],
+      "traps": [
+        {
+          "trap": "Assumir a tese P(k + 1) no início do Passo Indutivo e trabalhar para trás até chegar a uma identidade verdadeira.",
+          "fix": "",
+          "rule": "Comece sempre apenas por um membro de P(k + 1) e transforme-o até obter o outro usando a Hipótese de Indução."
+        },
+        {
+          "trap": "Negar ∀x ∈ A, (P(x) ⇒ Q(x)) como ∀x ∈ A, (P(x) ⇒ ¬Q(x)).",
+          "fix": "",
+          "rule": "A negação de ∀x (P ⇒ Q) é ∃x (P ∧ ¬Q), ou seja, um único contraexemplo onde P é verdadeiro e Q é falso."
+        }
+      ],
+      "sources": [
+        "Carlos André & Fernando Ferreira (2000), Matemática Finita, Universidade Aberta, Cap. 1 (pp. 18–26) e Anexo sobre Indução (p. 163).",
+        "Domingos M. Cardoso, Jerzy Szymański & Mohammad Rostami (2009), Matemática Discreta, Caps. 1–2.",
+        "Norman L. Biggs (2007), Discrete Mathematics, Sec. 1.4 (pp. 13)."
+      ]
+    },
+    {
+      "id": 2,
+      "sidebarTitle": "Combinatória Geral",
+      "fullTitle": "Bloco 1: Combinatória Enumerativa, Doze Caminhos, Stirling e Inclusão-Exclusão",
+      "hook": "Quantas palavras-passe distintas satisfazem políticas de segurança com caracteres obrigatórios? Quantas formas existem de distribuir tarefas por servidores sem deixar máquinas ociosas? Em Combinatória Enumerativa, o maior perigo não é o cálculo aritmético, mas sim a sobrecontagem silenciosa causada por aplicar uma fórmula antes de classificar o problema. Este módulo organiza toda a contagem clássica na Tabela dos Doze Caminhos, domina a normalização de limites em Estrelas e Barras, introduz os números de Stirling e Bell e culmina no Princípio da Inclusão-Exclusão.",
+      "objectives": [
+        "Classificar qualquer problema de contagem finita através da Tabela dos Doze Caminhos (distinguibilidade de objetos/caixas e restrições funcionais) e normalizar limites em Estrelas e Barras.",
+        "Aplicar o Princípio da Inclusão-Exclusão para calcular sobrejeções, números de Stirling de 2.ª espécie S(n, k) e desarranjos !n."
+      ],
+      "video": {
+        "id": "Vcwaccu5ngw",
+        "title": "Matemática Discreta Aula 03 - Combinações, Permutações e Arranjos com repetição",
+        "channel": "Prof. Rick Rischter (UNIFEI)",
+        "langNote": "Aula universitária em português.",
+        "intro": "Esta aula clarifica visualmente a distinção entre arranjos, permutações e combinações com repetição, consolidando a intuição por detrás de Estrelas e Barras e da Tabela dos Doze Caminhos."
+      },
+      "concepts": [
+        {
+          "title": "Estrelas e Barras",
+          "prose": "<p>Para contar o número de soluções inteiras não negativas de y<sub>1</sub> + y<sub>2</sub> + … + y<sub>k</sub> = m (distribuir m objetos idênticos por k caixas distintas, Caminho 5 da Tabela dos Doze Caminhos), representamos cada unidade por uma estrela (★) e separamos as k caixas com k − 1 barras (|). O número de sequências possíveis é <span class=\"binom\"><span class=\"binom-inner\"><span>m + k − 1</span><span>k − 1</span></span></span> = <span class=\"binom\"><span class=\"binom-inner\"><span>m + k − 1</span><span>m</span></span></span>. Se o enunciado impuser <strong>limites inferiores</strong> x<sub>i</sub> ≥ a<sub>i</sub>, nunca aplique a fórmula diretamente: faça primeiro a mudança de variável y<sub>i</sub> = x<sub>i</sub> − a<sub>i</sub> ≥ 0, reduzindo a soma total para m = N − ∑<sub>i=1</sub><sup>k</sup> a<sub>i</sub>.</p>",
+          "type": "svg",
+          "caption": "Representação visual de Estrelas e Barras após normalização de limites.",
+          "svg": "<svg viewBox=\"0 0 600 245\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Diagrama de Estrelas e Barras para y1 + y2 + y3 = 7\">\n          <rect x=\"0\" y=\"0\" width=\"600\" height=\"245\" rx=\"10\" fill=\"#ffffff\"/>\n          <text x=\"20\" y=\"28\" font-family=\"Inter, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1e1b4b\">Normalização: x1 >= 2, x2 >= 1, x3 >= 0 com soma 10</text>\n          <text x=\"20\" y=\"50\" font-family=\"JetBrains Mono, monospace\" font-size=\"12\" fill=\"#475569\">y1 = x1 - 2,  y2 = x2 - 1,  y3 = x3   =&gt;   y1 + y2 + y3 = 7</text>\n\n          <rect x=\"20\" y=\"72\" width=\"560\" height=\"84\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n          <!-- Example config: *** | ** | ** -->\n          <circle cx=\"62\" cy=\"114\" r=\"14\" fill=\"#4f46e5\"/>\n          <circle cx=\"102\" cy=\"114\" r=\"14\" fill=\"#4f46e5\"/>\n          <circle cx=\"142\" cy=\"114\" r=\"14\" fill=\"#4f46e5\"/>\n          <rect x=\"184\" y=\"84\" width=\"10\" height=\"60\" rx=\"4\" fill=\"#d97706\"/>\n          <circle cx=\"236\" cy=\"114\" r=\"14\" fill=\"#4f46e5\"/>\n          <circle cx=\"276\" cy=\"114\" r=\"14\" fill=\"#4f46e5\"/>\n          <rect x=\"318\" y=\"84\" width=\"10\" height=\"60\" rx=\"4\" fill=\"#d97706\"/>\n          <circle cx=\"370\" cy=\"114\" r=\"14\" fill=\"#4f46e5\"/>\n          <circle cx=\"410\" cy=\"114\" r=\"14\" fill=\"#4f46e5\"/>\n\n          <text x=\"102\" y=\"180\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"12\" font-weight=\"600\" fill=\"#1e1b4b\">y1 = 3 (x1 = 5)</text>\n          <text x=\"256\" y=\"180\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"12\" font-weight=\"600\" fill=\"#1e1b4b\">y2 = 2 (x2 = 3)</text>\n          <text x=\"390\" y=\"180\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"12\" font-weight=\"600\" fill=\"#1e1b4b\">y3 = 2 (x3 = 2)</text>\n\n          <rect x=\"448\" y=\"84\" width=\"118\" height=\"60\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.5\"/>\n          <text x=\"507\" y=\"108\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#047857\">7 estrelas + 2 barras</text>\n          <text x=\"507\" y=\"130\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#047857\">C(9, 2) = 36</text>\n\n          <text x=\"20\" y=\"220\" font-family=\"Inter, sans-serif\" font-size=\"12\" fill=\"#475569\">Cada escolha de 2 posições para as barras entre 9 símbolos define uma solução única.</text>\n        </svg>"
+        },
+        {
+          "title": "Tabela dos 12 Caminhos & Stirling",
+          "prose": "<p>A Tabela dos Doze Caminhos classifica funções f: N → X (#N = n, #X = m) segundo a distinguibilidade das bolas (N) e caixas (X) e a natureza da função (arbitrária, injetiva ou sobrejetiva). Destacam-se: (1) Bolas e caixas distintas: arbitrárias m<sup>n</sup>; injetivas m<sup><span class=\"fall\">n</span></sup>; sobrejetivas m! · S(n, m), onde S(n, m) = <span class=\"binom stirling-brace\"><span class=\"binom-inner\"><span>n</span><span>m</span></span></span> é o <strong>número de Stirling de 2.ª espécie</strong> (partições de um conjunto de n elementos em m blocos não vazios). (2) O <strong>número de Bell</strong> B<sub>n</sub> = ∑<sub>k=0</sub><sup>n</sup> S(n, k) conta o total de partições de [n]. (3) Os <strong>números de Stirling de 1.ª espécie</strong> sem sinal c(n, k) = <span class=\"binom stirling-bracket\"><span class=\"binom-inner\"><span>n</span><span>k</span></span></span> contam permutações de n elementos com exatamente k ciclos disjuntos.</p>",
+          "type": "code",
+          "lang": "Python · stirling_bell_verificacao.py",
+          "code": "import math\n\n# Stirling de 2.a espécie via PIE (André & Ferreira, p. 73):\ndef stirling2(n, m):\n    if m == 0:\n        return 1 if n == 0 else 0\n    soma = sum(((-1) ** k) * math.comb(m, k) * ((m - k) ** n) for k in range(m + 1))\n    return soma // math.factorial(m)\n\n# Números de Bell B_n = sum_{k=0}^n S(n, k)\nfor n in range(1, 6):\n    linha = [stirling2(n, k) for k in range(1, n + 1)]\n    bell = sum(linha)\n    print(f\"n={n}: S(n,k)={linha} | B_{n} = {bell}\")"
+        },
+        {
+          "title": "Inclusão-Exclusão e Desarranjos",
+          "prose": "<p>Quando os conjuntos de propriedades proibidas A<sub>1</sub>, …, A<sub>m</sub> se intersetam, o Princípio da Inclusão-Exclusão (PIE) corrige exatamente a sobrecontagem alternando sinais:<div class=\"math-block\">#(⋃<sub>i=1</sub><sup>m</sup> A<sub>i</sub>) = ∑<sub>k=1</sub><sup>m</sup> (−1)<sup>k−1</sup> ∑<sub>1 ≤ i<sub>1</sub> &lt; … &lt; i<sub>k</sub> ≤ m</sub> #(A<sub>i<sub>1</sub></sub> ∩ … ∩ A<sub>i<sub>k</sub></sub>)</div>Uma aplicação emblemática são os <strong>desarranjos</strong> !n (permutações de [n] sem pontos fixos): definindo A<sub>i</sub> como as permutações com f(i) = i, obtemos !n = n! ∑<sub>k=0</sub><sup>n</sup> <span class=\"frac\"><span>(−1)<sup>k</sup></span><span>k!</span></span>. De igual modo, o número de sobrejeções de [n] em [m] conduz à fórmula explícita de S(n, m) (André & Ferreira, p. 73).</p>",
+          "type": "svg",
+          "caption": "Compensação alternada de sinais no Princípio da Inclusão-Exclusão.",
+          "svg": "<svg viewBox=\"0 0 600 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Diagrama de Venn do Princípio da Inclusão-Exclusão para 3 conjuntos\">\n          <rect x=\"0\" y=\"0\" width=\"600\" height=\"260\" rx=\"10\" fill=\"#ffffff\"/>\n          <rect x=\"20\" y=\"18\" width=\"280\" height=\"224\" rx=\"10\" fill=\"#f8fafc\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n          <text x=\"34\" y=\"38\" font-family=\"Inter, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#475569\">Universo U</text>\n\n          <circle cx=\"130\" cy=\"112\" r=\"56\" fill=\"#4f46e5\" fill-opacity=\"0.18\" stroke=\"#4f46e5\" stroke-width=\"2\"/>\n          <circle cx=\"192\" cy=\"112\" r=\"56\" fill=\"#059669\" fill-opacity=\"0.18\" stroke=\"#059669\" stroke-width=\"2\"/>\n          <circle cx=\"161\" cy=\"166\" r=\"56\" fill=\"#d97706\" fill-opacity=\"0.18\" stroke=\"#d97706\" stroke-width=\"2\"/>\n\n          <text x=\"100\" y=\"102\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#1e1b4b\">A</text>\n          <text x=\"214\" y=\"102\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#047857\">B</text>\n          <text x=\"157\" y=\"206\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" font-weight=\"700\" fill=\"#b45309\">C</text>\n          <text x=\"161\" y=\"135\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#dc2626\">+1</text>\n\n          <rect x=\"320\" y=\"26\" width=\"260\" height=\"60\" rx=\"8\" fill=\"#eef2ff\" stroke=\"#4f46e5\" stroke-width=\"1.5\"/>\n          <text x=\"334\" y=\"48\" font-family=\"Inter, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1e1b4b\">1. Somar singulares (+)</text>\n          <text x=\"334\" y=\"70\" font-family=\"JetBrains Mono, monospace\" font-size=\"12\" fill=\"#334155\">#A + #B + #C</text>\n\n          <rect x=\"320\" y=\"98\" width=\"260\" height=\"60\" rx=\"8\" fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"1.5\"/>\n          <text x=\"334\" y=\"120\" font-family=\"Inter, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#b91c1c\">2. Subtrair pares (-)</text>\n          <text x=\"334\" y=\"142\" font-family=\"JetBrains Mono, monospace\" font-size=\"12\" fill=\"#334155\">- #(A∩B) - #(A∩C) - #(B∩C)</text>\n\n          <rect x=\"320\" y=\"170\" width=\"260\" height=\"60\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.5\"/>\n          <text x=\"334\" y=\"192\" font-family=\"Inter, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#047857\">3. Repor tripla interseção (+)</text>\n          <text x=\"334\" y=\"214\" font-family=\"JetBrains Mono, monospace\" font-size=\"12\" fill=\"#334155\">+ #(A∩B∩C)</text>\n        </svg>"
+        }
+      ],
+      "dictionary": [
+        {
+          "term": "<span class=\"binom\"><span class=\"binom-inner\"><span>n</span><span>k</span></span></span>",
+          "read": "Combinações de ene, kapa a kapa (ou ene escolhe kapa)",
+          "def": "Número de subconjuntos de cardinalidade k de um conjunto de n elementos: <span class=\"frac\"><span>n!</span><span>k!(n − k)!</span></span> para 0 ≤ k ≤ n.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Inteiros n ≥ 0; convencionalmente 0 se k &lt; 0 ou k &gt; n.</p>"
+        },
+        {
+          "term": "S(n, k) ou <span class=\"binom stirling-brace\"><span class=\"binom-inner\"><span>n</span><span>k</span></span></span>",
+          "read": "Número de Stirling de segunda espécie de ene e kapa",
+          "def": "Número de maneiras de particionar um conjunto de n elementos distinguíveis em k subconjuntos não vazios indistinguíveis.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Satisfaz S(n, k) = k · S(n − 1, k) + S(n − 1, k − 1).</p>"
+        },
+        {
+          "term": "c(n, k) ou <span class=\"binom stirling-bracket\"><span class=\"binom-inner\"><span>n</span><span>k</span></span></span>",
+          "read": "Número de Stirling de primeira espécie (sem sinal) de ene e kapa",
+          "def": "Número de permutações de n elementos que se decompõem exatamente em k ciclos disjuntos.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Satisfaz c(n, k) = (n − 1)c(n − 1, k) + c(n − 1, k − 1).</p>"
+        },
+        {
+          "term": "B<sub>n</sub>",
+          "read": "Enésimo número de Bell",
+          "def": "Número total de partições distintas de um conjunto com n elementos: B<sub>n</sub> = ∑<sub>k=0</sub><sup>n</sup> S(n, k).<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Primeiros valores: B<sub>0</sub> = 1, B<sub>1</sub> = 1, B<sub>2</sub> = 2, B<sub>3</sub> = 5, B<sub>4</sub> = 15, B<sub>5</sub> = 52.</p>"
+        },
+        {
+          "term": "!n ou D<sub>n</sub>",
+          "read": "Subfatorial de ene (número de desarranjos)",
+          "def": "Número de permutações de [n] sem nenhum ponto fixo (∀i, π(i) ≠ i).<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Primeiros valores: !0 = 1, !1 = 0, !2 = 1, !3 = 2, !4 = 9.</p>"
+        }
+      ],
+      "protocol": [
+        "Identificar a natureza dos objetos (bolas) e dos recipientes (caixas): distinguíveis ou indistinguíveis?",
+        "Identificar a restrição da distribuição: arbitrária, no máximo 1 por caixa (injetiva) ou pelo menos 1 por caixa (sobrejetiva)?",
+        "Se o problema for de soma de inteiros com restrições inferiores x<sub>i</sub> ≥ a<sub>i</sub>, normalizar imediatamente com y<sub>i</sub> = x<sub>i</sub> − a<sub>i</sub> ≥ 0.",
+        "Se existirem limites superiores (x<sub>i</sub> ≤ u<sub>i</sub>) ou proibições múltiplas, definir A<sub>i</sub> como o conjunto que viola a condição i e aplicar o PIE: Total menos #(⋃ A<sub>i</sub>)."
+      ],
+      "sanityCheck": "Testar a fórmula com parâmetros minúsculos (ex.: n = 2, m = 2 ou n = 3, m = 2) enumerando todas as configurações à mão. Em mãos de cartas, verifique sempre se não dividiu duas vezes pela ordem (André & Ferreira, p. 44).",
+      "worked": {
+        "title": "Estrelas e Barras com Limites Inferiores e Superiores (PIE)",
+        "body": "<p><strong>Enunciado:</strong> Quantas soluções inteiras tem x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 10 com x<sub>1</sub> ≥ 2, x<sub>2</sub> ≥ 1, x<sub>3</sub> ≥ 0 e x<sub>3</sub> ≤ 4?</p>\n<p><strong>Passo 1 (Normalização dos limites inferiores):</strong> Definimos y<sub>1</sub> = x<sub>1</sub> − 2 ≥ 0, y<sub>2</sub> = x<sub>2</sub> − 1 ≥ 0 e y<sub>3</sub> = x<sub>3</sub> ≥ 0. A equação transforma-se em y<sub>1</sub> + y<sub>2</sub> + y<sub>3</sub> = 10 − 2 − 1 = 7, com a restrição superior y<sub>3</sub> ≤ 4.</p><p><strong>Passo 2 (Universo sem restrição superior):</strong> Por Estrelas e Barras (7 estrelas e 3 − 1 = 2 barras), o total de soluções não negativas é:</p><div class=\"math-block\">#U = <span class=\"binom\"><span class=\"binom-inner\"><span>7 + 3 − 1</span><span>3 − 1</span></span></span> = <span class=\"binom\"><span class=\"binom-inner\"><span>9</span><span>2</span></span></span> = 36.</div><p><strong>Passo 3 (Conjunto proibido via PIE):</strong> Seja A o conjunto das soluções que violam y<sub>3</sub> ≤ 4, isto é, y<sub>3</sub> ≥ 5. Fazemos nova normalização z<sub>3</sub> = y<sub>3</sub> − 5 ≥ 0, obtendo y<sub>1</sub> + y<sub>2</sub> + z<sub>3</sub> = 7 − 5 = 2. O número de soluções proibidas é:</p><div class=\"math-block\">#A = <span class=\"binom\"><span class=\"binom-inner\"><span>2 + 3 − 1</span><span>3 − 1</span></span></span> = <span class=\"binom\"><span class=\"binom-inner\"><span>4</span><span>2</span></span></span> = 6.</div><p><strong>Passo 4 (Substração e Verificação):</strong> O número de soluções válidas é #U − #A = 36 − 6 = 30. Verificação direta somando por valores de y<sub>3</sub> ∈ {0, 1, 2, 3, 4}: para cada y<sub>3</sub>, a equação y<sub>1</sub> + y<sub>2</sub> = 7 − y<sub>3</sub> tem (8 − y<sub>3</sub>) soluções, logo 8 + 7 + 6 + 5 + 4 = 30. Exato!</p>"
+      },
+      "blanks": {
+        "intro": "Calcule o número de funções sobrejetivas de N = [3] para X = [2] usando a fórmula da Inclusão-Exclusão.",
+        "items": [
+          {
+            "before": "1. Qual é o número total de funções arbitrárias de [3] para [2] (ou seja, 2<sup>3</sup>)?",
+            "after": "",
+            "expected": "8",
+            "variants": [
+              "8"
+            ],
+            "hint": "Cada um dos 3 elementos do domínio tem 2 escolhas possíveis: 2<sup>3</sup> = 8."
+          },
+          {
+            "before": "2. Quantas funções deixam de fora o elemento 1 (isto é, têm imagem contida em {2})?",
+            "after": "",
+            "expected": "1",
+            "variants": [
+              "1"
+            ],
+            "hint": "Apenas a função constante f(x) = 2 evita o elemento 1."
+          },
+          {
+            "before": "3. Subtraindo as funções que evitam o 1 e as que evitam o 2, quantas sobrejeções restam no total?",
+            "after": "",
+            "expected": "6",
+            "variants": [
+              "6"
+            ],
+            "hint": "8 − (1 + 1) + 0 = 6 sobrejeções."
+          },
+          {
+            "before": "4. Dividindo esse resultado por 2! = 2, qual é o valor do número de Stirling S(3, 2)?",
+            "after": "",
+            "expected": "3",
+            "variants": [
+              "3"
+            ],
+            "hint": "As 3 partições de {1, 2, 3} em 2 blocos são {1, 2}|{3}, {1, 3}|{2} e {2, 3}|{1}."
+          }
+        ]
+      },
+      "lab": [
+        {
+          "q": "O que muda na contagem de x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 7 (x<sub>i</sub> ≥ 0) se as 7 bolas passarem de indistinguíveis para distinguíveis?",
+          "a": "Deixa de ser Estrelas e Barras (<span class=\"binom\"><span class=\"binom-inner\"><span>9</span><span>2</span></span></span> = 36) e passa ao Caminho 1 (funções arbitrárias de [7] em [3]): cada bola distinta escolhe livremente uma das 3 caixas, dando 3<sup>7</sup> = 2187 distribuições."
+        },
+        {
+          "q": "Porque é que o número de desarranjos de n = 4 é !4 = 9 e não 4! − 4·3!?",
+          "a": "Porque 4! − 4·3! = 0 subtrai demasiadas vezes as permutações com 2 ou mais pontos fixos. O PIE repõe os pares, subtrai os triplos e soma o quádruplo: 24 − 24 + 12 − 4 + 1 = 9."
+        }
+      ],
+      "traps": [
+        {
+          "trap": "Alerta Errata Oficial UAb (2017, Cap. 1): Na pág. 22 (linha 18), onde se lê Φ ∘ Ψ, deve ler-se Ψ ∘ Φ; na pág. 26, Φ(4) = a e Φ(7) = d; na pág. 70, o último termo do PIE é interseção (X<sub>2</sub> ∩ … ∩ X<sub>n</sub>); na pág. 73, leia-se \"número 3\".",
+          "fix": "",
+          "rule": "Verifique sempre a composição da direita para a esquerda e confirme as interseções no termo final do PIE."
+        },
+        {
+          "trap": "Aplicar <span class=\"binom\"><span class=\"binom-inner\"><span>n + k − 1</span><span>k − 1</span></span></span> diretamente quando o enunciado exige caixas não vazias (x<sub>i</sub> ≥ 1) ou limites x<sub>i</sub> ≥ a<sub>i</sub>.",
+          "fix": "",
+          "rule": "Estrelas e Barras só aceita variáveis ≥ 0; normalize sempre y<sub>i</sub> = x<sub>i</sub> − a<sub>i</sub> antes de contar."
+        },
+        {
+          "trap": "Confundir S(n, k) com c(n, k) ou omitir k! quando as caixas são distinguíveis.",
+          "fix": "",
+          "rule": "Blocos sem ordem interna usam S(n, k), ciclos ordenados usam c(n, k) e caixas distinguíveis não vazias multiplicam por k!."
+        }
+      ],
+      "sources": [
+        "Carlos André & Fernando Ferreira (2000), Matemática Finita, Cap. 1 (pp. 13–84, em especial pp. 44 e 73).",
+        "Errata Oficial UAb (março 2017), correções ao Cap. 1 (pp. 22, 26, 70, 73).",
+        "Cardoso, Szymański & Rostami (2009), Matemática Discreta, Cap. 3."
+      ]
+    },
+    {
+      "id": 3,
+      "sidebarTitle": "Bijeções e Contagem",
+      "fullTitle": "Oficina de Demonstrações Bijetivas, Dupla Contagem e Diagramas de Ferrers",
+      "hook": "Muitas identidades combinatórias parecem monstros algébricos se tentarmos prová-las expandindo fatoriais, mas tornam-se transparentes em três linhas quando contamos o mesmo conjunto de duas formas diferentes. Na ciência da computação, construir uma bijeção equivale a criar uma codificação sem perdas (encode/decode) entre dois tipos de dados. Esta oficina treina a construção rigorosa de bijeções, a arte da dupla contagem e o uso geométrico dos Diagramas de Ferrers.",
+      "objectives": [
+        "Construir bijeções explícitas (verificando boa definição, injetividade e sobrejetividade) entre estruturas combinatórias como sequências binárias, equações inteiras e partições.",
+        "Demonstrar identidades binomiais clássicas (Pascal, Vandermonde e absorção) através de argumentos de dupla contagem sem recorrer a álgebra extensa."
+      ],
+      "concepts": [
+        {
+          "title": "Diagramas de Ferrers",
+          "prose": "<p>Uma <strong>partição numérica</strong> de um inteiro positivo n é uma escrita de n como soma de inteiros positivos sem atender à ordem das parcelas (ordenadas por convenção de forma decrescente). O <strong>Diagrama de Ferrers</strong> representa cada parcela como uma linha horizontal de pontos (André & Ferreira, p. 18). Trocando linhas por colunas (reflexão na diagonal principal), obtemos a <strong>partição conjugada</strong> λ′. Como esta operação é a sua própria inversa ((λ′)′ = λ), define uma bijeção perfeita! Consequência imediata: o número de partições de n em exatamente k parcelas é igual ao número de partições de n cuja maior parcela é k.</p>",
+          "type": "svg",
+          "caption": "Bijeção geométrica entre uma partição de 15 e a sua conjugada.",
+          "svg": "<svg viewBox=\"0 0 600 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Diagrama de Ferrers de 6+4+2+2+1 e a sua partição conjugada 5+4+2+2+1+1\">\n          <rect x=\"0\" y=\"0\" width=\"600\" height=\"250\" rx=\"10\" fill=\"#ffffff\"/>\n          <text x=\"32\" y=\"30\" font-family=\"Inter, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1e1b4b\">Partição λ: 6 + 4 + 2 + 2 + 1 (5 parcelas)</text>\n          <!-- λ dots -->\n          <g fill=\"#4f46e5\">\n            <!-- row 1 (6) -->\n            <circle cx=\"44\" cy=\"58\" r=\"7\"/><circle cx=\"72\" cy=\"58\" r=\"7\"/><circle cx=\"100\" cy=\"58\" r=\"7\"/><circle cx=\"128\" cy=\"58\" r=\"7\"/><circle cx=\"156\" cy=\"58\" r=\"7\"/><circle cx=\"184\" cy=\"58\" r=\"7\"/>\n            <!-- row 2 (4) -->\n            <circle cx=\"44\" cy=\"86\" r=\"7\"/><circle cx=\"72\" cy=\"86\" r=\"7\"/><circle cx=\"100\" cy=\"86\" r=\"7\"/><circle cx=\"128\" cy=\"86\" r=\"7\"/>\n            <!-- row 3 (2) -->\n            <circle cx=\"44\" cy=\"114\" r=\"7\"/><circle cx=\"72\" cy=\"114\" r=\"7\"/>\n            <!-- row 4 (2) -->\n            <circle cx=\"44\" cy=\"142\" r=\"7\"/><circle cx=\"72\" cy=\"142\" r=\"7\"/>\n            <!-- row 5 (1) -->\n            <circle cx=\"44\" cy=\"170\" r=\"7\"/>\n          </g>\n          <text x=\"32\" y=\"210\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" fill=\"#475569\">Maior parcela = 6 · N.º de linhas = 5</text>\n\n          <!-- Arrow -->\n          <path d=\"M 232 114 L 318 114\" stroke=\"#d97706\" stroke-width=\"2.5\"/>\n          <polygon points=\"315,108 327,114 315,120\" fill=\"#d97706\"/>\n          <polygon points=\"235,108 223,114 235,120\" fill=\"#d97706\"/>\n          <text x=\"275\" y=\"100\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#b45309\">Transposição</text>\n          <text x=\"275\" y=\"135\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"11\" fill=\"#64748b\">(linhas ↔ colunas)</text>\n\n          <text x=\"350\" y=\"30\" font-family=\"Inter, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#047857\">Conjugada λ': 5 + 4 + 2 + 2 + 1 + 1</text>\n          <g fill=\"#059669\">\n            <!-- row 1 (5) -->\n            <circle cx=\"364\" cy=\"58\" r=\"7\"/><circle cx=\"392\" cy=\"58\" r=\"7\"/><circle cx=\"420\" cy=\"58\" r=\"7\"/><circle cx=\"448\" cy=\"58\" r=\"7\"/><circle cx=\"476\" cy=\"58\" r=\"7\"/>\n            <!-- row 2 (4) -->\n            <circle cx=\"364\" cy=\"86\" r=\"7\"/><circle cx=\"392\" cy=\"86\" r=\"7\"/><circle cx=\"420\" cy=\"86\" r=\"7\"/><circle cx=\"448\" cy=\"86\" r=\"7\"/>\n            <!-- row 3 (2) -->\n            <circle cx=\"364\" cy=\"114\" r=\"7\"/><circle cx=\"392\" cy=\"114\" r=\"7\"/>\n            <!-- row 4 (2) -->\n            <circle cx=\"364\" cy=\"142\" r=\"7\"/><circle cx=\"392\" cy=\"142\" r=\"7\"/>\n            <!-- row 5 (1) -->\n            <circle cx=\"364\" cy=\"170\" r=\"7\"/>\n            <!-- row 6 (1) -->\n            <circle cx=\"364\" cy=\"198\" r=\"7\"/>\n          </g>\n          <text x=\"350\" y=\"228\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" fill=\"#475569\">Maior parcela = 5 · N.º de linhas = 6</text>\n        </svg>"
+        },
+        {
+          "title": "Codificação Bijetiva",
+          "prose": "<p>Para provar que #A = #B por bijeção, construímos uma função f: A → B e exibimos a sua inversa g: B → A (provando que g(f(a)) = a e f(g(b)) = b), o que garante simultaneamente injetividade e sobrejetividade. Considere o Exercício 3 da p. 30 de André & Ferreira: mostrar que o número de sequências binárias de comprimento n com exatamente um bloco <code>01</code> é igual ao número de soluções naturais de x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> + x<sub>4</sub> = n − 2. Qualquer sequência desse tipo tem obrigatoriamente a forma única 1<sup>x<sub>1</sub></sup>0<sup>x<sub>2</sub></sup>(01)1<sup>x<sub>3</sub></sup>0<sup>x<sub>4</sub></sup>, pois antes do único <code>01</code> não pode surgir outro <code>01</code> e depois dele não pode surgir outro <code>01</code>.</p>",
+          "type": "code",
+          "lang": "Python · bijecao_bloco_01.py",
+          "code": "import itertools, math\n\n# Verifica André & Ferreira, Cap. 1, p. 30, Ex. 3:\n# Sequências binárias de comprimento n com exatamente um bloco \"01\"\n# <=> soluções naturais de x1 + x2 + x3 + x4 = n - 2 => C(n + 1, 3)\n\nfor n in range(2, 8):\n    seqs = [\"\".join(p) for p in itertools.product(\"01\", repeat=n)]\n    com_um_01 = [s for s in seqs if s.count(\"01\") == 1]\n    formula = math.comb(n + 1, 3)\n    assert len(com_um_01) == formula\n    print(f\"n={n}: contagem direta = {len(com_um_01):2d} | C({n+1}, 3) = {formula:2d} [OK]\")"
+        },
+        {
+          "title": "Dupla Contagem e Identidades",
+          "prose": "<p>O método da <strong>dupla contagem</strong> prova uma igualdade E<sub>1</sub> = E<sub>2</sub> definindo um conjunto S bem escolhido e contando #S por dois caminhos distintos. Exemplo 1 (<strong>Identidade de Vandermonde</strong>): ∑<sub>k=0</sub><sup>r</sup> <span class=\"binom\"><span class=\"binom-inner\"><span>m</span><span>k</span></span></span><span class=\"binom\"><span class=\"binom-inner\"><span>n</span><span>r − k</span></span></span> = <span class=\"binom\"><span class=\"binom-inner\"><span>m + n</span><span>r</span></span></span>. Definimos S como o conjunto de comités de r pessoas escolhidas entre m engenheiros e n matemáticos. Diretamente, há <span class=\"binom\"><span class=\"binom-inner\"><span>m + n</span><span>r</span></span></span> comités; particionando pelo número k de engenheiros no comité, há ∑<sub>k=0</sub><sup>r</sup> <span class=\"binom\"><span class=\"binom-inner\"><span>m</span><span>k</span></span></span><span class=\"binom\"><span class=\"binom-inner\"><span>n</span><span>r − k</span></span></span> comités. Exemplo 2 (<strong>Absorção</strong>): k<span class=\"binom\"><span class=\"binom-inner\"><span>n</span><span>k</span></span></span> = n<span class=\"binom\"><span class=\"binom-inner\"><span>n − 1</span><span>k − 1</span></span></span> conta pares (equipa de k pessoas, capitão da equipa) de duas formas.</p>",
+          "type": "code",
+          "lang": "Python · dupla_contagem_vandermonde.py",
+          "code": "import math\n\n# Validação numérica de Vandermonde e da identidade de absorção\nm, n, r = 4, 5, 3\nlado_esq = sum(math.comb(m, k) * math.comb(n, r - k) for k in range(r + 1))\nlado_dir = math.comb(m + n, r)\nassert lado_esq == lado_dir\nprint(f\"Vandermonde (m=4,n=5,r=3): {lado_esq} == {lado_dir} [OK]\")\n\n# Absorção: k * C(n, k) == n * C(n-1, k-1)\nfor k in range(1, 6):\n    assert k * math.comb(7, k) == 7 * math.comb(6, k - 1)\nprint(\"Identidade de absorção validada para n=7, k=1..5 [OK]\")"
+        }
+      ],
+      "dictionary": [
+        {
+          "term": "Correspondência Biunívoca",
+          "read": "Bijeção entre dois conjuntos",
+          "def": "Função f: A → B simultaneamente injetiva (elementos distintos têm imagens distintas) e sobrejetiva (todo o elemento de B é imagem de algum elemento de A).<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Se existe bijeção entre conjuntos finitos A e B, então #A = #B.</p>"
+        },
+        {
+          "term": "Involução",
+          "read": "Função inversa de si própria",
+          "def": "Bijeção f: A → A tal que f(f(x)) = x para todo o x ∈ A (ex.: conjugação de Diagramas de Ferrers).<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Simplifica provas de bijetividade, pois a inversa é a própria função.</p>"
+        },
+        {
+          "term": "Partição Numérica p(n)",
+          "read": "Número de partições do inteiro ene",
+          "def": "Número de modos de escrever n como soma de inteiros positivos onde a ordem das parcelas não importa.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> p(1) = 1, p(2) = 2, p(3) = 3, p(4) = 5, p(5) = 7.</p>"
+        },
+        {
+          "term": "Diagrama de Ferrers",
+          "read": "Diagrama de pontos de uma partição",
+          "def": "Representação visual em linhas decrescentes de pontos associada a uma partição numérica.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Base para teoremas de partições (Euler, conjugadas).</p>"
+        },
+        {
+          "term": "Dupla Contagem",
+          "read": "Prova por contagem dupla",
+          "def": "Técnica que demonstra E<sub>1</sub> = E<sub>2</sub> provando que ambas as expressões contam a cardinalidade do mesmo conjunto finito.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Identidades binomiais, somas de graus e teoremas combinatórios.</p>"
+        }
+      ],
+      "protocol": [
+        "Perante uma igualdade combinatória E<sub>1</sub> = E<sub>2</sub>, identificar primeiro qual o objeto natural contado pelo lado mais simples (ex.: comités, palavras binárias ou caminhos numa grelha).",
+        "Se for prova por bijeção, escrever explicitamente a regra de ida f: A → B e a regra de volta g: B → A.",
+        "Verificar a boa definição: garantir que a imagem f(a) cumpre realmente todas as restrições do conjunto de chegada B.",
+        "Concluir a igualdade de cardinalidades apenas após confirmar g(f(a)) = a e f(g(b)) = b."
+      ],
+      "sanityCheck": "Testar a bijeção num exemplo concreto de tamanho n = 3 ou n = 4, listando cada par (a, f(a)) para confirmar que nenhum elemento sobra nem colide.",
+      "worked": {
+        "title": "Bijeção entre Sequências Crescentes e Somas Limitadas",
+        "body": "<p><strong>Enunciado:</strong> Descreva uma bijeção entre as sequências estritamente crescentes de comprimento 5 em [100] e as sequências de 5 naturais não nulos cuja soma é menor ou igual a 100 (André & Ferreira, p. 30, Ex. 2).</p>\n<p><strong>Conjuntos em causa:</strong> Seja A o conjunto das sequências (a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub>, a<sub>4</sub>, a<sub>5</sub>) com 1 ≤ a<sub>1</sub> &lt; a<sub>2</sub> &lt; a<sub>3</sub> &lt; a<sub>4</sub> &lt; a<sub>5</sub> ≤ 100, e seja B o conjunto das sequências (d<sub>1</sub>, d<sub>2</sub>, d<sub>3</sub>, d<sub>4</sub>, d<sub>5</sub>) de inteiros positivos com d<sub>1</sub> + d<sub>2</sub> + d<sub>3</sub> + d<sub>4</sub> + d<sub>5</sub> ≤ 100.</p><p><strong>Construção da bijeção f: A → B (diferenças consecutivas):</strong> Definimos</p><div class=\"math-block\">f(a<sub>1</sub>, a<sub>2</sub>, a<sub>3</sub>, a<sub>4</sub>, a<sub>5</sub>) = (a<sub>1</sub>, a<sub>2</sub> − a<sub>1</sub>, a<sub>3</sub> − a<sub>2</sub>, a<sub>4</sub> − a<sub>3</sub>, a<sub>5</sub> − a<sub>4</sub>).</div><p><strong>Boa definição:</strong> Como a<sub>1</sub> ≥ 1 e a<sub>i</sub> &gt; a<sub>i−1</sub>, cada diferença d<sub>i</sub> é um natural não nulo (≥ 1). Além disso, a soma é telescópica: d<sub>1</sub> + d<sub>2</sub> + d<sub>3</sub> + d<sub>4</sub> + d<sub>5</sub> = a<sub>5</sub> ≤ 100, logo f(a) ∈ B.</p><p><strong>Inversa g: B → A (somas parciais):</strong> Dada (d<sub>1</sub>, …, d<sub>5</sub>) ∈ B, definimos a<sub>k</sub> = ∑<sub>i=1</sub><sup>k</sup> d<sub>i</sub>. Como cada d<sub>i</sub> ≥ 1, a sequência (a<sub>1</sub>, …, a<sub>5</sub>) é estritamente crescente e termina em a<sub>5</sub> ≤ 100. Como g(f(a)) = a e f(g(d)) = d, trata-se de uma bijeção.</p><p><strong>Verificação numérica:</strong> A sequência (2, 5, 6, 10, 15) ∈ A mapeia para (2, 3, 1, 4, 5) ∈ B, cuja soma é 15 ≤ 100, e as somas parciais recuperam (2, 5, 6, 10, 15).</p>"
+      },
+      "blanks": {
+        "intro": "Aplique o conceito de partição conjugada e a bijeção do bloco 01 para preencher as lacunas.",
+        "items": [
+          {
+            "before": "1. Qual é a maior parcela da partição conjugada de 8 + 5 + 3 + 2?",
+            "after": "",
+            "expected": "4",
+            "variants": [
+              "4"
+            ],
+            "hint": "A maior parcela da conjugada é igual ao número de parcelas (linhas) da partição original: 4."
+          },
+          {
+            "before": "2. Quantas parcelas tem a partição conjugada de 8 + 5 + 3 + 2?",
+            "after": "",
+            "expected": "8",
+            "variants": [
+              "8"
+            ],
+            "hint": "O número de linhas da conjugada é igual à maior parcela (número de colunas) da original: 8."
+          },
+          {
+            "before": "3. Usando <span class=\"binom\"><span class=\"binom-inner\"><span>n + 1</span><span>3</span></span></span>, quantas sequências binárias de comprimento n = 4 contêm exatamente um bloco <code>01</code>?",
+            "after": "",
+            "expected": "10",
+            "variants": [
+              "10"
+            ],
+            "hint": "Para n = 4, calcula-se C(4 + 1, 3) = C(5, 3) = 10."
+          }
+        ]
+      },
+      "lab": [
+        {
+          "q": "Na bijeção de sequências binárias com exatamente um bloco 01, o que acontece se n = 1?",
+          "a": "A equação x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> + x<sub>4</sub> = n − 2 = −1 não tem soluções naturais (0 soluções), o que coincide com <span class=\"binom\"><span class=\"binom-inner\"><span>2</span><span>3</span></span></span> = 0 e com o facto de nenhuma palavra de comprimento 1 poder conter o bloco de comprimento 2."
+        },
+        {
+          "q": "Se uma partição λ for autoconjugada (λ = λ′), o que se pode afirmar sobre o seu número de parcelas e a sua maior parcela?",
+          "a": "Têm obrigatoriamente de ser iguais, porque a transposição troca o número de linhas pelo comprimento da primeira linha."
+        }
+      ],
+      "traps": [
+        {
+          "trap": "Descrever apenas a função f: A → B sem justificar que f é injetiva e sobrejetiva (ou sem construir a inversa g).",
+          "fix": "",
+          "rule": "Uma bijeção exige sempre dois sentidos (codificação e descodificação) e a verificação dos limites de ambos os conjuntos."
+        },
+        {
+          "trap": "Confundir partições de um inteiro p(n) (objetos indistinguíveis em caixas indistinguíveis) com números de Bell B<sub>n</sub> (objetos distinguíveis).",
+          "fix": "",
+          "rule": "Em p(4) = 5 os elementos são idênticos (4, 3 + 1, 2 + 2, 2 + 1 + 1, 1 + 1 + 1 + 1); em B<sub>4</sub> = 15 os elementos {1, 2, 3, 4} têm rótulos distintos."
+        }
+      ],
+      "sources": [
+        "Carlos André & Fernando Ferreira (2000), Matemática Finita, Cap. 1 (pp. 18, 24, 30).",
+        "Norman L. Biggs (2007), Discrete Mathematics, Cap. 4 (Subsets and designs)."
+      ]
+    },
+    {
+      "id": 4,
+      "sidebarTitle": "Somas e Cálculo Δ",
+      "fullTitle": "Bloco 2: Somas, Método da Perturbação e Cálculo Finito (Operador Δ)",
+      "hook": "O Cálculo Finito é o irmão gémeo discreto da Análise Infinitesimal: enquanto o cálculo contínuo usa derivadas e integrais para lidar com curvas suaves, a Engenharia Informática trabalha sobre índices inteiros k = 0, 1, 2, …, n que medem iterações de ciclos. Substituir derivadas pelo operador diferença finita Δ e integrais por somatórios ∑ permite calcular sistematicamente somas de polinómios, progressões aritmético-geométricas e números harmónicos sem depender de truques ad hoc.",
+      "objectives": [
+        "Manipular somatórios discretos através do Método da Perturbação, da Lei Telescópica e da conversão de potências usuais em potências fatoriais descendentes k<sup><span class=\"fall\">m</span></sup>.",
+        "Aplicar a Somação por Partes e a decomposição de Números Harmónicos H<sub>n</sub> para deduzir formas fechadas sem erros de fronteira."
+      ],
+      "concepts": [
+        {
+          "title": "Operador Δ e Lei Telescópica",
+          "prose": "<p>Dada uma sucessão ⟨a<sub>k</sub>⟩, o <strong>operador diferença finita</strong> define-se por Δa<sub>k</sub> = a<sub>k+1</sub> − a<sub>k</sub>. O seu papel é análogo ao da derivada, mas com passo unitário h = 1. O Teorema Fundamental do Cálculo Finito é a <strong>Lei Telescópica</strong>:<div class=\"math-block\">∑<sub>k=m</sub><sup>n</sup> Δa<sub>k</sub> = ∑<sub>k=m</sub><sup>n</sup> (a<sub>k+1</sub> − a<sub>k</sub>) = a<sub>n+1</sub> − a<sub>m</sub>.</div>Note a assimetria crucial face ao integral contínuo: o limite superior do somatório é n, mas a antidiferença a<sub>k</sub> avalia-se sempre em <strong>n + 1</strong>. Sempre que encontrar uma fração racional do tipo <span class=\"frac\"><span>1</span><span>k(k + 1)</span></span> = <span class=\"frac\"><span>1</span><span>k</span></span> − <span class=\"frac\"><span>1</span><span>k + 1</span></span> = Δ(−<span class=\"frac\"><span>1</span><span>k</span></span>), a soma colapsa instantaneamente.</p>",
+          "type": "svg",
+          "caption": "Cancelamento telescópico com destaque para a fronteira superior n + 1.",
+          "svg": "<svg viewBox=\"0 0 600 230\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Cadeia de cancelamento de uma soma telescópica\">\n          <rect x=\"0\" y=\"0\" width=\"600\" height=\"230\" rx=\"10\" fill=\"#ffffff\"/>\n          <text x=\"20\" y=\"28\" font-family=\"Inter, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1e1b4b\">Lei Telescópica: ∑ (a_{k+1} - a_k) de k = m até n</text>\n\n          <rect x=\"20\" y=\"54\" width=\"118\" height=\"48\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n          <text x=\"79\" y=\"83\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" fill=\"#334155\">(a_{m+1} - a_m)</text>\n\n          <text x=\"150\" y=\"83\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#64748b\">+</text>\n\n          <rect x=\"162\" y=\"54\" width=\"134\" height=\"48\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n          <text x=\"229\" y=\"83\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" fill=\"#334155\">(a_{m+2} - a_{m+1})</text>\n\n          <text x=\"318\" y=\"83\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"16\" font-weight=\"700\" fill=\"#64748b\">+ ... +</text>\n\n          <rect x=\"346\" y=\"54\" width=\"130\" height=\"48\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n          <text x=\"411\" y=\"83\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"13\" fill=\"#334155\">(a_{n+1} - a_n)</text>\n\n          <!-- Cancellation arcs -->\n          <path d=\"M 52 52 Q 158 26 264 52\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\"/>\n          <text x=\"158\" y=\"42\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#dc2626\">cancelam-se</text>\n\n          <!-- Survivors -->\n          <path d=\"M 110 105 L 110 148 L 220 148\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2.2\"/>\n          <path d=\"M 380 105 L 380 148 L 350 148\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2.2\"/>\n\n          <rect x=\"220\" y=\"130\" width=\"160\" height=\"46\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"2\"/>\n          <text x=\"300\" y=\"158\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"15\" font-weight=\"700\" fill=\"#047857\">a_{n+1} - a_m</text>\n\n          <rect x=\"20\" y=\"188\" width=\"560\" height=\"30\" rx=\"6\" fill=\"#fffbeb\" stroke=\"#fde68a\" stroke-width=\"1.2\"/>\n          <text x=\"300\" y=\"207\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" font-weight=\"600\" fill=\"#b45309\">Atenção ao limite superior: avalia-se sempre em n + 1, e nunca em n.</text>\n        </svg>"
+        },
+        {
+          "title": "Potências Fatoriais Descendentes",
+          "prose": "<p>No cálculo discreto, a potência usual k<sup>m</sup> comporta-se mal sob Δ (ex.: Δ(k<sup>2</sup>) = 2k + 1). A base natural do Cálculo Finito são as <strong>potências fatoriais descendentes</strong>: k<sup><span class=\"fall\">m</span></sup> = k(k − 1)⋯(k − m + 1) (com k<sup><span class=\"fall\">0</span></sup> = 1). A sua diferença imita perfeitamente a derivada clássica:<div class=\"math-block\">Δ(k<sup><span class=\"fall\">m</span></sup>) = m · k<sup><span class=\"fall\">m−1</span></sup>,</div>o que dá imediatamente a fórmula de somação (para m ≠ −1):<div class=\"math-block\">∑<sub>k=0</sub><sup>n</sup> k<sup><span class=\"fall\">m</span></sup> = [<span class=\"frac\"><span>k<sup><span class=\"fall\">m+1</span></sup></span><span>m + 1</span></span>]<sub>0</sub><sup>n+1</sup> = <span class=\"frac\"><span>(n + 1)<sup><span class=\"fall\">m+1</span></sup></span><span>m + 1</span></span>.</div>Para somar potências normais como ∑ k<sup>2</sup> ou ∑ k<sup>3</sup>, convertemo-las primeiro via números de Stirling de 2.ª espécie: k<sup>m</sup> = ∑<sub>j=0</sub><sup>m</sup> S(m, j) · k<sup><span class=\"fall\">j</span></sup> (ex.: k<sup>2</sup> = k<sup><span class=\"fall\">2</span></sup> + k<sup><span class=\"fall\">1</span></sup>).</p>",
+          "type": "code",
+          "lang": "Python · calculo_finito_potencias.py",
+          "code": "# Verificação da soma de quadrados via potências descendentes:\n# k^2 = k^{2 desc} + k^{1 desc}\n# sum_{k=0}^n k^2 = (n+1)^{3 desc}/3 + (n+1)^{2 desc}/2\n\ndef falling(x, m):\n    res = 1\n    for i in range(m):\n        res *= (x - i)\n    return res\n\nfor n in range(0, 6):\n    direta = sum(k * k for k in range(n + 1))\n    finito = falling(n + 1, 3) // 3 + falling(n + 1, 2) // 2\n    fechada = n * (n + 1) * (2 * n + 1) // 6\n    assert direta == finito == fechada\n    print(f\"n={n}: direta={direta:2d} | calc_finito={finito:2d} | fechada={fechada:2d} [OK]\")"
+        },
+        {
+          "title": "Perturbação e Somação por Partes",
+          "prose": "<p>Existem duas armas decisivas para somas mistas (como ∑ k · 2<sup>k</sup> ou ∑ H<sub>k</sub>). No <strong>Método da Perturbação</strong> (André & Ferreira, Cap. 2), escreve-se S<sub>n</sub> = ∑<sub>k=0</sub><sup>n</sup> a<sub>k</sub>, expande-se S<sub>n+1</sub> isolando o último termo (S<sub>n</sub> + a<sub>n+1</sub>) e também isolando o primeiro termo (a<sub>0</sub> + ∑<sub>k=0</sub><sup>n</sup> a<sub>k+1</sub>), resolvendo a equação algébrica em ordem a S<sub>n</sub>. Na <strong>Somação por Partes</strong>, a regra do produto discreta Δ(a<sub>k</sub> b<sub>k</sub>) = a<sub>k</sub> Δb<sub>k</sub> + b<sub>k+1</sub> Δa<sub>k</sub> fornece:<div class=\"math-block\">∑<sub>k=m</sub><sup>n</sup> a<sub>k</sub> Δb<sub>k</sub> = [a<sub>k</sub> b<sub>k</sub>]<sub>m</sub><sup>n+1</sup> − ∑<sub>k=m</sub><sup>n</sup> b<sub>k+1</sub> Δa<sub>k</sub>.</div>O fator deslocado <strong>b<sub>k+1</sub></strong> no segundo somatório é a assinatura obrigatória desta regra.</p>",
+          "type": "code",
+          "lang": "Python · somacao_partes_harmonicos.py",
+          "code": "from fractions import Fraction\n\n# Verificação exata de sum_{k=1}^n H_k = (n+1)*H_n - n\n# e de André & Ferreira (p. 108, Ex. 7): sum_{i=1}^n 1/(2i-1) = H_{2n} - H_n/2\n\ndef H(n):\n    return sum(Fraction(1, k) for k in range(1, n + 1))\n\nfor n in range(1, 6):\n    soma_H = sum(H(k) for k in range(1, n + 1))\n    fechada_H = (n + 1) * H(n) - n\n    assert soma_H == fechada_H\n\n    impares = sum(Fraction(1, 2 * i - 1) for i in range(1, n + 1))\n    fechada_imp = H(2 * n) - Fraction(1, 2) * H(n)\n    assert impares == fechada_imp\n    print(f\"n={n}: sum H_k = {str(soma_H):>5s} | impares = {str(impares):>6s} [OK]\")"
+        }
+      ],
+      "dictionary": [
+        {
+          "term": "Δa<sub>k</sub>",
+          "read": "Diferença finita de a índice kapa",
+          "def": "Operador linear discreto definido por Δa<sub>k</sub> = a<sub>k+1</sub> − a<sub>k</sub>.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Sucessões reais ou complexas; Δ(c) = 0 e Δ(2<sup>k</sup>) = 2<sup>k</sup>.</p>"
+        },
+        {
+          "term": "k<sup><span class=\"fall\">m</span></sup>",
+          "read": "Kapa levantado a eme descendente (potência fatorial descendente)",
+          "def": "Produto de m fatores decrescentes a partir de k: k(k − 1)⋯(k − m + 1).<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Base polinomial do Cálculo Finito; para m negativo, k<sup><span class=\"fall\">−m</span></sup> = <span class=\"frac\"><span>1</span><span>(k + 1)⋯(k + m)</span></span>.</p>"
+        },
+        {
+          "term": "H<sub>n</sub>",
+          "read": "Enésimo número harmónico",
+          "def": "Soma dos inversos dos primeiros n naturais positivos: H<sub>n</sub> = ∑<sub>k=1</sub><sup>n</sup> <span class=\"frac\"><span>1</span><span>k</span></span> (com H<sub>0</sub> = 0).<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Análogo discreto de ln n; verifica ΔH<sub>k</sub> = <span class=\"frac\"><span>1</span><span>k + 1</span></span>.</p>"
+        },
+        {
+          "term": "‖P‖ ou [P]",
+          "read": "Parêntese de Iverson de P",
+          "def": "Vale 1 se a proposição lógica P for verdadeira e 0 se for falsa (André & Ferreira, p. 108).<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Usado para unificar limites de somatórios e trocar a ordem de somas duplas.</p>"
+        },
+        {
+          "term": "Antidiferença",
+          "read": "Antidiferença discreta",
+          "def": "Sucessão F<sub>k</sub> tal que ΔF<sub>k</sub> = f<sub>k</sub>, permitindo avaliar ∑<sub>k=m</sub><sup>n</sup> f<sub>k</sub> = F<sub>n+1</sub> − F<sub>m</sub>.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Equivalente discreto de uma primitiva em Análise.</p>"
+        }
+      ],
+      "protocol": [
+        "Verificar se a soma tem forma telescópica direta ou se aceita frações parciais (ex.: <span class=\"frac\"><span>1</span><span>k(k + 1)</span></span>).",
+        "Se o termo geral for um polinómio em k, convertê-lo para potências fatoriais descendentes k<sup><span class=\"fall\">m</span></sup> e aplicar ∑<sub>k=0</sub><sup>n</sup> k<sup><span class=\"fall\">m</span></sup> = <span class=\"frac\"><span>(n + 1)<sup><span class=\"fall\">m+1</span></sup></span><span>m + 1</span></span>.",
+        "Se o termo geral for produto (ex.: k · r<sup>k</sup> ou H<sub>k</sub> · 1), escolher entre Perturbação (para geométricas) ou Somação por Partes (escolhendo a<sub>k</sub> cuja Δa<sub>k</sub> simplifique).",
+        "Ao avaliar qualquer limite [F<sub>k</sub>]<sub>m</sub><sup>n+1</sup>, confirmar duas vezes que o extremo superior é n + 1 e que o fator deslocado na somação por partes é b<sub>k+1</sub>."
+      ],
+      "sanityCheck": "Avaliar sempre a forma fechada obtida para n = 0 (ou n = 1) e n = 2, comparando diretamente com a soma manual das primeiras parcelas.",
+      "worked": {
+        "title": "Somação por Partes aplicada aos Números Harmónicos",
+        "body": "<p><strong>Enunciado:</strong> Deduzir uma forma fechada para S<sub>n</sub> = ∑<sub>k=1</sub><sup>n</sup> H<sub>k</sub> usando Somação por Partes.</p>\n<p><strong>Passo 1 (Escolha de a<sub>k</sub> e Δb<sub>k</sub>):</strong> Escrevemos H<sub>k</sub> = H<sub>k</sub> · 1. Escolhemos a<sub>k</sub> = H<sub>k</sub> (pois a sua diferença é simples: ΔH<sub>k</sub> = H<sub>k+1</sub> − H<sub>k</sub> = <span class=\"frac\"><span>1</span><span>k + 1</span></span>) e Δb<sub>k</sub> = 1, cuja antidiferença é b<sub>k</sub> = k (logo b<sub>k+1</sub> = k + 1).</p><p><strong>Passo 2 (Aplicação da fórmula):</strong> Substituímos em ∑<sub>k=1</sub><sup>n</sup> a<sub>k</sub> Δb<sub>k</sub> = [a<sub>k</sub> b<sub>k</sub>]<sub>1</sub><sup>n+1</sup> − ∑<sub>k=1</sub><sup>n</sup> b<sub>k+1</sub> Δa<sub>k</sub>:</p><div class=\"math-block\">∑<sub>k=1</sub><sup>n</sup> H<sub>k</sub> = [k H<sub>k</sub>]<sub>1</sub><sup>n+1</sup> − ∑<sub>k=1</sub><sup>n</sup> (k + 1) · <span class=\"frac\"><span>1</span><span>k + 1</span></span> = (n + 1)H<sub>n+1</sub> − 1·H<sub>1</sub> − ∑<sub>k=1</sub><sup>n</sup> 1.</div><p><strong>Passo 3 (Simplificação algébrica):</strong> Como H<sub>1</sub> = 1, ∑<sub>k=1</sub><sup>n</sup> 1 = n e H<sub>n+1</sub> = H<sub>n</sub> + <span class=\"frac\"><span>1</span><span>n + 1</span></span>, obtemos:</p><div class=\"math-block\">(n + 1)(H<sub>n</sub> + <span class=\"frac\"><span>1</span><span>n + 1</span></span>) − 1 − n = (n + 1)H<sub>n</sub> + 1 − 1 − n = (n + 1)H<sub>n</sub> − n.</div><p><strong>Verificação numérica:</strong> Para n = 1: 2(1) − 1 = 1 = H<sub>1</sub>. Para n = 2: 3(3/2) − 2 = 5/2, e diretamente H<sub>1</sub> + H<sub>2</sub> = 1 + 3/2 = 5/2. Para n = 3: 4(11/6) − 3 = 13/3, e diretamente 1 + 3/2 + 11/6 = 13/3. Exato!</p>"
+      },
+      "blanks": {
+        "intro": "Calcule ∑<sub>k=1</sub><sup>n</sup> <span class=\"frac\"><span>1</span><span>k(k + 1)</span></span> aplicando o operador diferença finita e a Lei Telescópica.",
+        "items": [
+          {
+            "before": "1. Decompondo em frações parciais, <span class=\"frac\"><span>1</span><span>k(k + 1)</span></span> = <span class=\"frac\"><span>1</span><span>k</span></span> − <span class=\"frac\"><span>1</span><span>k + 1</span></span> = Δ(a<sub>k</sub>). Qual é a expressão de a<sub>k</sub>?",
+            "after": "",
+            "expected": "-1/k",
+            "variants": [
+              "-1/k",
+              "- 1/k",
+              "-1/(k)"
+            ],
+            "hint": "Verifique: Δ(−1/k) = −1/(k + 1) − (−1/k) = 1/k − 1/(k + 1)."
+          },
+          {
+            "before": "2. Aplicando a Lei Telescópica de k = 1 até n, a soma vale a<sub>n+1</sub> − a<sub>1</sub>. Qual é o valor de −a<sub>1</sub>?",
+            "after": "",
+            "expected": "1",
+            "variants": [
+              "1",
+              "+1"
+            ],
+            "hint": "Como a<sub>k</sub> = −1/k, temos a<sub>1</sub> = −1, logo −a<sub>1</sub> = 1."
+          },
+          {
+            "before": "3. Qual é o valor numérico exato da soma quando n = 3 (em fração irredutível)?",
+            "after": "",
+            "expected": "3/4",
+            "variants": [
+              "3/4",
+              "0.75",
+              "0,75"
+            ],
+            "hint": "1 − 1/(3 + 1) = 1 − 1/4 = 3/4. Diretamente: 1/2 + 1/6 + 1/12 = 9/12 = 3/4."
+          }
+        ]
+      },
+      "lab": [
+        {
+          "q": "Na somação por partes ∑ a<sub>k</sub> Δb<sub>k</sub> = [a<sub>k</sub> b<sub>k</sub>]<sub>m</sub><sup>n+1</sup> − ∑ b<sub>k+1</sub> Δa<sub>k</sub>, o que acontece se um estudante esquecer o deslocamento e escrever b<sub>k</sub> em vez de b<sub>k+1</sub> na soma de ∑<sub>k=1</sub><sup>n</sup> H<sub>k</sub>?",
+          "a": "Em vez de (k + 1) · <span class=\"frac\"><span>1</span><span>k + 1</span></span> = 1, obteria <span class=\"frac\"><span>k</span><span>k + 1</span></span> = 1 − <span class=\"frac\"><span>1</span><span>k + 1</span></span>, introduzindo um erro extra de H<sub>n+1</sub> − 1 e falhando imediatamente no teste n = 1."
+        },
+        {
+          "q": "Como exprimir a soma alternada ∑<sub>k=1</sub><sup>2n</sup> (−1)<sup>k+1</sup> <span class=\"frac\"><span>1</span><span>k</span></span> em termos de números harmónicos (André & Ferreira, p. 131, Ex. 5)?",
+          "a": "Separando índices ímpares e pares: ∑<sub>i=1</sub><sup>n</sup> <span class=\"frac\"><span>1</span><span>2i − 1</span></span> − ∑<sub>i=1</sub><sup>n</sup> <span class=\"frac\"><span>1</span><span>2i</span></span> = (H<sub>2n</sub> − <span class=\"frac\"><span>1</span><span>2</span></span>H<sub>n</sub>) − <span class=\"frac\"><span>1</span><span>2</span></span>H<sub>n</sub> = H<sub>2n</sub> − H<sub>n</sub>."
+        }
+      ],
+      "traps": [
+        {
+          "trap": "Avaliar a antidiferença de ∑<sub>k=m</sub><sup>n</sup> Δa<sub>k</sub> em a<sub>n</sub> − a<sub>m</sub> (por hábito do integral definido contínuo).",
+          "fix": "",
+          "rule": "No somatório discreto, o último termo é a<sub>n+1</sub> − a<sub>n</sub>, pelo que o sobrevivente superior é sempre a<sub>n+1</sub>."
+        },
+        {
+          "trap": "Alerta de Errata UAb (2017, Cap. 2, pp. 93, 128, 130, 134, 294–295): Vários exemplos e soluções do Cap. 2 contêm gralhas de sinais ou índices deslocados na edição original de 2000.",
+          "fix": "",
+          "rule": "Valide sempre qualquer forma fechada do Cap. 2 substituindo n = 1 e n = 2 antes de a memorizar."
+        }
+      ],
+      "sources": [
+        "Carlos André & Fernando Ferreira (2000), Matemática Finita, Cap. 2 (pp. 85–134, em especial pp. 108 e 131).",
+        "Errata Oficial UAb (março 2017), correções ao Cap. 2 (pp. 93, 110, 128, 130, 134, 146, 294–295).",
+        "Graham, Knuth & Patashnik, Concrete Mathematics (base conceptual do Cálculo Finito)."
+      ]
+    },
+    {
+      "id": 5,
+      "sidebarTitle": "Recorrências Lineares",
+      "fullTitle": "Bloco 3: Relações de Recorrência Lineares, Raízes Características e Ressonância",
+      "hook": "Qualquer função recursiva ou problema de contagem decomposto por casos gera naturalmente uma relação de recorrência (como as Torres de Hanói, Fibonacci ou palavras sem padrões proibidos). No entanto, calcular a<sub>1000</sub> passo a passo pode ser lento ou ocultar o comportamento assintótico do sistema. Este módulo domina o método do polinómio característico para converter recorrências lineares em fórmulas fechadas exatas, tratando com rigor multiplicidades, raízes complexas e o fenómeno da ressonância.",
+      "objectives": [
+        "Resolver relações de recorrência lineares homogéneas com coeficientes constantes nos casos de raízes reais simples, raízes múltiplas e raízes complexas conjugadas.",
+        "Determinar soluções particulares para recorrências lineares não homogéneas aplicando corretamente o teste de ressonância (n<sup>s</sup>) e impondo condições iniciais apenas à solução geral completa."
+      ],
+      "concepts": [
+        {
+          "title": "Polinómio Característico",
+          "prose": "<p>Uma recorrência linear homogénea de ordem k com coeficientes constantes tem a forma a<sub>n</sub> − c<sub>1</sub> a<sub>n−1</sub> − … − c<sub>k</sub> a<sub>n−k</sub> = 0. Testando soluções geométricas a<sub>n</sub> = t<sup>n</sup> (t ≠ 0), obtemos a <strong>equação característica</strong> p(t) = t<sup>k</sup> − c<sub>1</sub> t<sup>k−1</sup> − … − c<sub>k</sub> = 0. Cada raiz r de multiplicidade m gera m soluções linearmente independentes: r<sup>n</sup>, n r<sup>n</sup>, …, n<sup>m−1</sup> r<sup>n</sup>. Se houver um par de raízes complexas conjugadas r = ρ(cos θ ± i sin θ), a combinação real escreve-se ρ<sup>n</sup>(C cos(nθ) + D sin(nθ)).</p>",
+          "type": "svg",
+          "caption": "Árvore de decisão completa para recorrências lineares.",
+          "svg": "<svg viewBox=\"0 0 600 270\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Fluxograma de decisão para recorrências lineares de coeficientes constantes\">\n          <rect x=\"0\" y=\"0\" width=\"600\" height=\"270\" rx=\"10\" fill=\"#ffffff\"/>\n          <rect x=\"170\" y=\"16\" width=\"260\" height=\"40\" rx=\"8\" fill=\"#1e1b4b\"/>\n          <text x=\"300\" y=\"41\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#ffffff\">1. Polinómio Característico p(t) = 0</text>\n\n          <line x1=\"300\" y1=\"56\" x2=\"300\" y2=\"78\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n          <line x1=\"100\" y1=\"78\" x2=\"500\" y2=\"78\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n          <line x1=\"100\" y1=\"78\" x2=\"100\" y2=\"96\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n          <line x1=\"300\" y1=\"78\" x2=\"300\" y2=\"96\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n          <line x1=\"500\" y1=\"78\" x2=\"500\" y2=\"96\" stroke=\"#64748b\" stroke-width=\"1.8\"/>\n\n          <rect x=\"18\" y=\"96\" width=\"164\" height=\"58\" rx=\"8\" fill=\"#eef2ff\" stroke=\"#4f46e5\" stroke-width=\"1.6\"/>\n          <text x=\"100\" y=\"118\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#1e1b4b\">Raízes reais simples</text>\n          <text x=\"100\" y=\"139\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"11.5\" fill=\"#334155\">A·r1^n + B·r2^n</text>\n\n          <rect x=\"208\" y=\"96\" width=\"184\" height=\"58\" rx=\"8\" fill=\"#eef2ff\" stroke=\"#4f46e5\" stroke-width=\"1.6\"/>\n          <text x=\"300\" y=\"118\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#1e1b4b\">Raiz múltipla (mult. m)</text>\n          <text x=\"300\" y=\"139\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"11.5\" fill=\"#334155\">(A0+A1·n+...+n^{m-1})r^n</text>\n\n          <rect x=\"418\" y=\"96\" width=\"164\" height=\"58\" rx=\"8\" fill=\"#eef2ff\" stroke=\"#4f46e5\" stroke-width=\"1.6\"/>\n          <text x=\"500\" y=\"118\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#1e1b4b\">Complexas ρ·e^{±iθ}</text>\n          <text x=\"500\" y=\"139\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"11\" fill=\"#334155\">ρ^n(C cos nθ + D sin nθ)</text>\n\n          <line x1=\"300\" y1=\"154\" x2=\"300\" y2=\"178\" stroke=\"#d97706\" stroke-width=\"2\"/>\n          <rect x=\"46\" y=\"178\" width=\"508\" height=\"40\" rx=\"8\" fill=\"#fffbeb\" stroke=\"#d97706\" stroke-width=\"1.8\"/>\n          <text x=\"300\" y=\"202\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#b45309\">2. Se g(n) ≠ 0: somar a_n^(p) multiplicada por n^s (s = multiplicidade em p(t))</text>\n\n          <line x1=\"300\" y1=\"218\" x2=\"300\" y2=\"232\" stroke=\"#059669\" stroke-width=\"2\"/>\n          <rect x=\"110\" y=\"232\" width=\"380\" height=\"30\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n          <text x=\"300\" y=\"251\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#047857\">3. Só no fim aplicar a_0, a_1 a a_n = a_n^(h) + a_n^(p)</text>\n        </svg>"
+        },
+        {
+          "title": "Caso Não Homogéneo e Ressonância",
+          "prose": "<p>Na recorrência não homogénea a<sub>n</sub> − c<sub>1</sub> a<sub>n−1</sub> − … − c<sub>k</sub> a<sub>n−k</sub> = g(n) (André & Ferreira, p. 180), a solução geral é a soma a<sub>n</sub> = a<sub>n</sub><sup>(h)</sup> + a<sub>n</sub><sup>(p)</sup>. Quando g(n) = P<sub>d</sub>(n) · r<sup>n</sup> (polinómio de grau d vezes exponencial r<sup>n</sup>), o <strong>teste de ressonância</strong> verifica se r já é raiz do polinómio característico p(t) com multiplicidade s ≥ 0. O palpite obrigatório para a solução particular é:<div class=\"math-block\">a<sub>n</sub><sup>(p)</sup> = n<sup>s</sup> · (C<sub>d</sub> n<sup>d</sup> + … + C<sub>1</sub> n + C<sub>0</sub>) · r<sup>n</sup>.</div>Sem o fator n<sup>s</sup>, a substituição na recorrência anula os coeficientes e produz uma contradição do tipo 0 = r<sup>n</sup>.</p>",
+          "type": "code",
+          "lang": "Python · recorrencia_ressonancia.py",
+          "code": "# Verificação da recorrência de André & Ferreira (p. 180):\n# a_n = 3*a_{n-1} - 2*a_{n-2} + 2^n, com a_0 = 1, a_1 = 2\n# Solução fechada: a_n = 4 + (2n - 3) * 2^n\n\na = [1, 2]\nfor n in range(2, 7):\n    a.append(3 * a[n - 1] - 2 * a[n - 2] + (2 ** n))\n\nfor n in range(7):\n    fechada = 4 + (2 * n - 3) * (2 ** n)\n    assert a[n] == fechada\n    print(f\"n={n}: recorrencia={a[n]:4d} | fechada={fechada:4d} [OK]\")"
+        },
+        {
+          "title": "Modelação Combinatória",
+          "prose": "<p>Antes de resolver uma recorrência, muitas vezes é necessário <strong>formulá-la</strong> a partir de um enunciado combinatório. A técnica consiste em particionar o conjunto de configurações de tamanho n segundo a decisão tomada na primeira (ou na última) posição. Por exemplo, para contar palavras binárias de comprimento n sem dois zeros consecutivos (a<sub>n</sub>), uma palavra válida ou termina em <code>1</code> (restam a<sub>n−1</sub> prefixos válidos) ou termina em <code>10</code> (restam a<sub>n−2</sub> prefixos válidos), gerando a<sub>n</sub> = a<sub>n−1</sub> + a<sub>n−2</sub> com a<sub>1</sub> = 2 e a<sub>2</sub> = 3.</p>",
+          "type": "code",
+          "lang": "Python · errata_p167_verificacao.py",
+          "code": "# Verificação do exemplo corrigido na Errata Oficial UAb (2017, p. 167):\n# x_n = 5*x_{n-1} - 6*x_{n-2}, com x_0 = 1, x_1 = 4\n# Raízes: r1 = 2, r2 = 3  =>  x_n = 2 * 3^n - 2^n\n\nx = [1, 4]\nfor n in range(2, 7):\n    x.append(5 * x[n - 1] - 6 * x[n - 2])\n\nfor n in range(7):\n    fechada = 2 * (3 ** n) - (2 ** n)\n    assert x[n] == fechada\n    print(f\"n={n}: x_n={x[n]:4d} | 2*3^n - 2^n = {fechada:4d} [OK]\")"
+        }
+      ],
+      "dictionary": [
+        {
+          "term": "Polinómio Característico p(t)",
+          "read": "Polinómio característico em tê",
+          "def": "Polinómio t<sup>k</sup> − c<sub>1</sub> t<sup>k−1</sup> − … − c<sub>k</sub> associado à parte homogénea de uma recorrência linear de coeficientes constantes.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> As suas raízes determinam a base do espaço de soluções homogéneas.</p>"
+        },
+        {
+          "term": "Multiplicidade m",
+          "read": "Multiplicidade algébrica de uma raiz",
+          "def": "Maior expoente m tal que (t − r)<sup>m</sup> divide o polinómio característico p(t).<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Obriga a multiplicar r<sup>n</sup> por 1, n, …, n<sup>m−1</sup>.</p>"
+        },
+        {
+          "term": "Ressonância (n<sup>s</sup>)",
+          "read": "Fator de ressonância ene levantado a esse",
+          "def": "Multiplicador aplicado à solução particular quando a base exponencial r do termo independente g(n) é raiz de p(t) de multiplicidade s.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Se r não for raiz, s = 0 e n<sup>0</sup> = 1.</p>"
+        },
+        {
+          "term": "Solução Geral a<sub>n</sub><sup>(h)</sup> + a<sub>n</sub><sup>(p)</sup>",
+          "read": "Solução geral homogénea mais particular",
+          "def": "Soma da combinação linear da base homogénea com uma única solução particular da equação completa.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Proposição de André & Ferreira, p. 180.</p>"
+        },
+        {
+          "term": "Condições Iniciais",
+          "read": "Valores iniciais da sucessão",
+          "def": "Os k primeiros termos (a<sub>0</sub>, …, a<sub>k−1</sub>) que fixam univocamente as constantes da solução geral.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Devem ser aplicados apenas no passo final.</p>"
+        }
+      ],
+      "protocol": [
+        "Escrever a recorrência na forma padrão a<sub>n</sub> − c<sub>1</sub> a<sub>n−1</sub> − … − c<sub>k</sub> a<sub>n−k</sub> = g(n) e identificar as condições iniciais.",
+        "Formar o polinómio característico p(t) = 0, fatorizar e obter a solução homogénea a<sub>n</sub><sup>(h)</sup> com constantes A, B, … ainda por determinar.",
+        "Se g(n) ≠ 0, executar o teste de ressonância: verificar se a base r de g(n) é raiz de p(t) (multiplicidade s) e substituir a<sub>n</sub><sup>(p)</sup> na recorrência para determinar os seus coeficientes.",
+        "Formar a<sub>n</sub> = a<sub>n</sub><sup>(h)</sup> + a<sub>n</sub><sup>(p)</sup> e só neste momento usar a<sub>0</sub>, a<sub>1</sub>, … para resolver o sistema linear das constantes homogéneas."
+      ],
+      "sanityCheck": "Gerar a<sub>2</sub> e a<sub>3</sub> diretamente pela relação de recorrência e comparar com a fórmula fechada final: qualquer erro de ressonância ou de condições iniciais aparece imediatamente em n = 2.",
+      "worked": {
+        "title": "Resolução Completa com Ressonância Simples",
+        "body": "<p><strong>Enunciado:</strong> Resolva a recorrência a<sub>n</sub> = 3a<sub>n−1</sub> − 2a<sub>n−2</sub> + 2<sup>n</sup> com a<sub>0</sub> = 1 e a<sub>1</sub> = 2 (André & Ferreira, p. 180).</p>\n<p><strong>Passo 1 (Parte Homogénea):</strong> O polinómio característico é t<sup>2</sup> − 3t + 2 = (t − 1)(t − 2) = 0, com raízes simples r<sub>1</sub> = 1 e r<sub>2</sub> = 2. Logo, a<sub>n</sub><sup>(h)</sup> = A·1<sup>n</sup> + B·2<sup>n</sup> = A + B·2<sup>n</sup>.</p><p><strong>Passo 2 (Teste de Ressonância e Particular):</strong> O termo independente é g(n) = 2<sup>n</sup>, de base r = 2. Como r = 2 é raiz simples de p(t) (s = 1), o palpite particular é a<sub>n</sub><sup>(p)</sup> = C n · 2<sup>n</sup>. Substituindo na recorrência:</p><div class=\"math-block\">C n · 2<sup>n</sup> − 3 C(n − 1) · 2<sup>n−1</sup> + 2 C(n − 2) · 2<sup>n−2</sup> = 2<sup>n</sup>.</div><p>Dividindo ambos os membros por 2<sup>n−2</sup>, obtemos 4Cn − 6C(n − 1) + 2C(n − 2) = 4. Os termos em n cancelam-se (4 − 6 + 2 = 0), sobrando (6 − 4)C = 4 ⇒ 2C = 4 ⇒ C = 2. Portanto, a<sub>n</sub><sup>(p)</sup> = 2n · 2<sup>n</sup>.</p><p><strong>Passo 3 (Condições Iniciais na Solução Geral):</strong> Temos a<sub>n</sub> = A + B·2<sup>n</sup> + 2n·2<sup>n</sup>. Para n = 0: A + B = 1. Para n = 1: A + 2B + 4 = 2 ⇒ A + 2B = −2. Subtraindo as equações, B = −3 e A = 4.</p><p><strong>Solução e Verificação:</strong> a<sub>n</sub> = 4 + (2n − 3)2<sup>n</sup>. Em n = 2: 4 + (1)4 = 8, igual a 3(2) − 2(1) + 4 = 8. Em n = 3: 4 + (3)8 = 28, igual a 3(8) − 2(2) + 8 = 28. Exato!</p>"
+      },
+      "blanks": {
+        "intro": "Resolva a recorrência homogénea com raiz dupla a<sub>n</sub> = 4a<sub>n−1</sub> − 4a<sub>n−2</sub>, sabendo que a<sub>0</sub> = 1 e a<sub>1</sub> = 6.",
+        "items": [
+          {
+            "before": "1. Qual é o valor da raiz dupla r do polinómio característico t<sup>2</sup> − 4t + 4 = 0?",
+            "after": "",
+            "expected": "2",
+            "variants": [
+              "2"
+            ],
+            "hint": "t<sup>2</sup> − 4t + 4 = (t − 2)<sup>2</sup> = 0, logo r = 2 com multiplicidade 2."
+          },
+          {
+            "before": "2. Na forma geral a<sub>n</sub> = (A + Bn)2<sup>n</sup>, usando a<sub>0</sub> = 1, qual é o valor de A?",
+            "after": "",
+            "expected": "1",
+            "variants": [
+              "1"
+            ],
+            "hint": "Para n = 0, (A + 0) × 1 = 1, logo A = 1."
+          },
+          {
+            "before": "3. Usando a<sub>1</sub> = 6, qual é o valor da constante B?",
+            "after": "",
+            "expected": "2",
+            "variants": [
+              "2"
+            ],
+            "hint": "Para n = 1, (1 + B) × 2 = 6 ⇒ 1 + B = 3 ⇒ B = 2."
+          },
+          {
+            "before": "4. Qual é o valor de a<sub>2</sub> calculado pela fórmula fechada (1 + 2n)2<sup>n</sup>?",
+            "after": "",
+            "expected": "20",
+            "variants": [
+              "20"
+            ],
+            "hint": "(1 + 4) × 4 = 20. Confirmação pela recorrência: 4(6) − 4(1) = 20."
+          }
+        ]
+      },
+      "lab": [
+        {
+          "q": "O que acontece ao palpite particular se tivermos a<sub>n</sub> − 4a<sub>n−1</sub> + 4a<sub>n−2</sub> = 2<sup>n</sup>?",
+          "a": "Como r = 2 é raiz dupla do polinómio característico (t − 2)<sup>2</sup> = 0 (s = 2), o palpite tem de ser multiplicado por n<sup>2</sup>: a<sub>n</sub><sup>(p)</sup> = C n<sup>2</sup> · 2<sup>n</sup>."
+        },
+        {
+          "q": "Porque é que falha aplicar a<sub>0</sub> = 1, a<sub>1</sub> = 2 à solução homogénea a<sub>n</sub><sup>(h)</sup> = A + B·2<sup>n</sup> antes de somar a<sub>n</sub><sup>(p)</sup>?",
+          "a": "Porque a solução homogénea isolada não satisfaz as condições iniciais do problema completo (já que a<sub>n</sub><sup>(p)</sup> também contribui para a<sub>0</sub> e a<sub>1</sub>). As constantes A e B têm de compensar a<sub>n</sub><sup>(p)</sup> na soma final."
+        }
+      ],
+      "traps": [
+        {
+          "trap": "Aplicar as condições iniciais a<sub>0</sub>, a<sub>1</sub> à solução homogénea a<sub>n</sub><sup>(h)</sup> antes de somar a solução particular a<sub>n</sub><sup>(p)</sup>.",
+          "fix": "",
+          "rule": "As constantes A, B, … só se calculam depois de montar a solução completa a<sub>n</sub> = a<sub>n</sub><sup>(h)</sup> + a<sub>n</sub><sup>(p)</sup>."
+        },
+        {
+          "trap": "Alerta de Errata UAb (2017, Cap. 3, p. 167): No texto original de 2000 há uma gralha na recorrência de exemplo; a forma correta é x<sub>n</sub> = 5x<sub>n−1</sub> − 6x<sub>n−2</sub> (e consulte também as pp. 145, 159 e 174).",
+          "fix": "",
+          "rule": "Verifique sempre a coerência entre a recorrência do enunciado e o polinómio característico fatorizado."
+        }
+      ],
+      "sources": [
+        "Carlos André & Fernando Ferreira (2000), Matemática Finita, Cap. 3 (pp. 135–192, em especial Sec. 3.2.3 p. 180).",
+        "Errata Oficial UAb (março 2017), correções ao Cap. 3 (pp. 145, 159, 167, 174).",
+        "Cardoso, Szymański & Rostami (2009), Matemática Discreta, Cap. 5.1–5.4."
+      ]
+    },
+    {
+      "id": 6,
+      "sidebarTitle": "Funções Geradoras",
+      "fullTitle": "Bloco 4: Funções Geradoras Ordinárias, Frações Parciais, Catalan e FGE",
+      "hook": "Como expressar uma sucessão infinita inteira dentro de um único objeto algébrico manipulável? As Funções Geradoras transformam problemas combinatórios complexos (como distribuir moedas com restrições de paridade, contar árvores binárias ou formar palavras com letras repetidas) em simples multiplicações de séries formais de potências. Não nos preocupamos com convergência analítica: a variável x atua apenas como um estendal algébrico que separa cada termo a<sub>n</sub> na potência x<sup>n</sup>.",
+      "objectives": [
+        "Modelar problemas de contagem com restrições múltiplas e convoluções através de Funções Geradoras Ordinárias (FGO) e extrair coeficientes [x<sup>n</sup>]A(x) via frações parciais e expansão binomial negativa.",
+        "Distinguir quando aplicar Funções Geradoras Exponenciais (FGE) em problemas onde a ordem importa, extraindo corretamente a<sub>n</sub> = n! · [x<sup>n</sup>]Â(x)."
+      ],
+      "concepts": [
+        {
+          "title": "FGO vs. FGE (Seleção)",
+          "prose": "<p>A escolha entre FGO e FGE decide o sucesso do exercício. Use <strong>Função Geradora Ordinária (FGO)</strong> A(x) = ∑<sub>n≥0</sub> a<sub>n</sub> x<sup>n</sup> quando a <strong>ordem não importa</strong> (combinações, partições, somas inteiras, convolução simples c<sub>n</sub> = ∑<sub>k=0</sub><sup>n</sup> a<sub>k</sub> b<sub>n−k</sub>). Use <strong>Função Geradora Exponencial (FGE)</strong> Â(x) = ∑<sub>n≥0</sub> a<sub>n</sub> <span class=\"frac\"><span>x<sup>n</sup></span><span>n!</span></span> quando a <strong>ordem importa</strong> (palavras, permutações com restrições, objetos rotulados), porque o produto de duas FGE produz automaticamente a convolução binomial c<sub>n</sub> = ∑<sub>k=0</sub><sup>n</sup> <span class=\"binom\"><span class=\"binom-inner\"><span>n</span><span>k</span></span></span> a<sub>k</sub> b<sub>n−k</sub>.</p>",
+          "type": "svg",
+          "caption": "Critérios objetivos de escolha entre FGO e FGE e respetivas fórmulas de extração.",
+          "svg": "<svg viewBox=\"0 0 600 245\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Matriz de seleção entre Função Geradora Ordinária e Exponencial\">\n          <rect x=\"0\" y=\"0\" width=\"600\" height=\"245\" rx=\"10\" fill=\"#ffffff\"/>\n          <text x=\"20\" y=\"28\" font-family=\"Inter, sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1e1b4b\">Guia de Decisão: FGO vs. FGE em Problemas de Contagem</text>\n\n          <!-- FGO Box -->\n          <rect x=\"20\" y=\"46\" width=\"270\" height=\"182\" rx=\"10\" fill=\"#eef2ff\" stroke=\"#4f46e5\" stroke-width=\"2\"/>\n          <text x=\"155\" y=\"72\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"13.5\" font-weight=\"800\" fill=\"#1e1b4b\">FGO (Ordinária)</text>\n          <text x=\"155\" y=\"96\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"12.5\" fill=\"#4f46e5\">A(x) = ∑ a_n x^n</text>\n          <line x1=\"36\" y1=\"110\" x2=\"274\" y2=\"110\" stroke=\"#c7d2fe\" stroke-width=\"1.2\"/>\n          <text x=\"36\" y=\"132\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" fill=\"#334155\">• Ordem irrelevante (combinações)</text>\n          <text x=\"36\" y=\"154\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" fill=\"#334155\">• Objetos idênticos / partições</text>\n          <text x=\"36\" y=\"176\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" fill=\"#334155\">• Convolução simples ∑ a_k b_{n-k}</text>\n          <rect x=\"44\" y=\"190\" width=\"222\" height=\"26\" rx=\"6\" fill=\"#1e1b4b\"/>\n          <text x=\"155\" y=\"207\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ffffff\">Extração: a_n = [x^n] A(x)</text>\n\n          <!-- FGE Box -->\n          <rect x=\"310\" y=\"46\" width=\"270\" height=\"182\" rx=\"10\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"2\"/>\n          <text x=\"445\" y=\"72\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"13.5\" font-weight=\"800\" fill=\"#047857\">FGE (Exponencial)</text>\n          <text x=\"445\" y=\"96\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"12.5\" fill=\"#059669\">Â(x) = ∑ a_n (x^n / n!)</text>\n          <line x1=\"326\" y1=\"110\" x2=\"564\" y2=\"110\" stroke=\"#a7f3d0\" stroke-width=\"1.2\"/>\n          <text x=\"326\" y=\"132\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" fill=\"#334155\">• Ordem relevante (palavras, filas)</text>\n          <text x=\"326\" y=\"154\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" fill=\"#334155\">• Objetos distintos / rotulados</text>\n          <text x=\"326\" y=\"176\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" fill=\"#334155\">• Convolução binomial C(n,k)</text>\n          <rect x=\"334\" y=\"190\" width=\"222\" height=\"26\" rx=\"6\" fill=\"#059669\"/>\n          <text x=\"445\" y=\"207\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ffffff\">Extração: a_n = n! · [x^n] Â(x)</text>\n        </svg>"
+        },
+        {
+          "title": "Séries Básicas e Frações Parciais",
+          "prose": "<p>O dicionário essencial de extração em FGO baseia-se na série geométrica <span class=\"frac\"><span>1</span><span>1 − rx</span></span> = ∑<sub>n≥0</sub> r<sup>n</sup> x<sup>n</sup> e na <strong>expansão binomial negativa</strong> (André & Ferreira, Cap. 4):<div class=\"math-block\"><span class=\"frac\"><span>1</span><span>(1 − rx)<sup>k</sup></span></span> = ∑<sub>n=0</sub><sup>∞</sup> <span class=\"binom\"><span class=\"binom-inner\"><span>n + k − 1</span><span>k − 1</span></span></span> r<sup>n</sup> x<sup>n</sup>.</div>Para extrair [x<sup>n</sup>]A(x) de uma fração racional P(x)/Q(x), fatorizamos Q(x) em fatores do tipo (1 − rx)<sup>k</sup>, decompomos em frações parciais e lemos diretamente o coeficiente de x<sup>n</sup> de cada parcela. Em restrições de contagem (ex.: x<sub>1</sub> par, x<sub>2</sub> ≤ 2), multiplicamos os fatores (1 + x<sup>2</sup> + x<sup>4</sup> + …)(1 + x + x<sup>2</sup>) = <span class=\"frac\"><span>1</span><span>1 − x<sup>2</sup></span></span> · <span class=\"frac\"><span>1 − x<sup>3</sup></span><span>1 − x</span></span>.</p>",
+          "type": "code",
+          "lang": "Python · fge_palavras_par_A.py",
+          "code": "import itertools\n\n# FGE: palavras de comprimento n sobre {A, B, C} com n.o PAR de A's\n# A_hat(x) = ((e^x + e^{-x})/2) * e^x * e^x = (e^{3x} + e^x) / 2\n# Extração: a_n = n! * [x^n] A_hat(x) = (3^n + 1) / 2\n\nfor n in range(0, 6):\n    direta = sum(1 for w in itertools.product(\"ABC\", repeat=n) if w.count(\"A\") % 2 == 0)\n    fechada = (3 ** n + 1) // 2\n    assert direta == fechada\n    print(f\"n={n}: contagem direta = {direta:3d} | (3^n + 1)/2 = {fechada:3d} [OK]\")"
+        },
+        {
+          "title": "Convolução e Números de Catalan",
+          "prose": "<p>A <strong>convolução</strong> de duas sucessões ⟨a<sub>n</sub>⟩ e ⟨b<sub>n</sub>⟩ corresponde ao produto das suas FGO: [x<sup>n</sup>](A(x)B(x)) = ∑<sub>k=0</sub><sup>n</sup> a<sub>k</sub> b<sub>n−k</sub>. A aplicação mais célebre são os <strong>Números de Catalan</strong> C<sub>n</sub> (que contam árvores binárias com n nós ou expressões com n pares de parênteses bem equilibrados), definidos por C<sub>0</sub> = 1 e C<sub>n+1</sub> = ∑<sub>k=0</sub><sup>n</sup> C<sub>k</sub> C<sub>n−k</sub>. Em termos da FGO C(x), isto traduz-se na equação quadrática C(x) = 1 + x C(x)<sup>2</sup>. Resolvendo e escolhendo o sinal negativo para garantir C(0) = 1, obtemos C(x) = <span class=\"frac\"><span>1 − √(1 − 4x)</span><span>2x</span></span>, cuja expansão binomial racional produz C<sub>n</sub> = <span class=\"frac\"><span>1</span><span>n + 1</span></span><span class=\"binom\"><span class=\"binom-inner\"><span>2n</span><span>n</span></span></span>.</p>",
+          "type": "code",
+          "lang": "Python · catalan_convolucao.py",
+          "code": "import math\n\n# Validação dos Números de Catalan via convolução vs. forma fechada\nC = [1]\nfor n in range(6):\n    proximo = sum(C[k] * C[n - k] for k in range(n + 1))\n    C.append(proximo)\n\nfor n in range(7):\n    fechada = math.comb(2 * n, n) // (n + 1)\n    assert C[n] == fechada\n    print(f\"C_{n} = {C[n]:3d} | 1/({n}+1) * C({2*n},{n}) = {fechada:3d} [OK]\")"
+        }
+      ],
+      "dictionary": [
+        {
+          "term": "[x<sup>n</sup>]A(x)",
+          "read": "Coeficiente de xis levantado a ene na série A de xis",
+          "def": "Operador extrator que devolve exatamente o coeficiente a<sub>n</sub> da potência x<sup>n</sup> numa série formal.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Em FGO, a<sub>n</sub> = [x<sup>n</sup>]A(x); em FGE, a<sub>n</sub> = n! · [x<sup>n</sup>]Â(x).</p>"
+        },
+        {
+          "term": "Série Formal de Potências",
+          "read": "Série formal",
+          "def": "Objeto algébrico ∑<sub>n≥0</sub> a<sub>n</sub> x<sup>n</sup> tratado puramente pelas suas operações de soma e produto, sem exigir convergência analítica.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Tem inversa multiplicativa se e só se a<sub>0</sub> ≠ 0.</p>"
+        },
+        {
+          "term": "Convolução de Sucessões",
+          "read": "Produto de Cauchy ou convolução",
+          "def": "Sucessão c<sub>n</sub> = ∑<sub>k=0</sub><sup>n</sup> a<sub>k</sub> b<sub>n−k</sub> que emerge automaticamente do produto A(x)B(x) de duas FGO.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Atenção à Errata p. 233: conferir sempre os índices b<sub>n−2k</sub> c<sub>k</sub> quando há potências x<sup>2</sup>.</p>"
+        },
+        {
+          "term": "Números de Catalan C<sub>n</sub>",
+          "read": "Enésimo número de Catalan",
+          "def": "Sucessão C<sub>n</sub> = <span class=\"frac\"><span>1</span><span>n + 1</span></span><span class=\"binom\"><span class=\"binom-inner\"><span>2n</span><span>n</span></span></span> que conta árvores binárias, triangulações de polígonos e caminhos de Dyck.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Primeiros valores: 1, 1, 2, 5, 14, 42.</p>"
+        },
+        {
+          "term": "cosh x e sinh x",
+          "read": "Cosseno e seno hiperbólicos formais",
+          "def": "Séries <span class=\"frac\"><span>e<sup>x</sup> + e<sup>−x</sup></span><span>2</span></span> = ∑<sub>k≥0</sub> <span class=\"frac\"><span>x<sup>2k</sup></span><span>(2k)!</span></span> (só termos pares) e <span class=\"frac\"><span>e<sup>x</sup> − e<sup>−x</sup></span><span>2</span></span> (só termos ímpares).<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Essenciais em FGE com restrições de paridade.</p>"
+        }
+      ],
+      "protocol": [
+        "Classificar o enunciado em 10 segundos: a ordem importa? Se NÃO, usar FGO (x<sup>n</sup>); se SIM, usar FGE (x<sup>n</sup> / n!).",
+        "Traduzir cada variável ou símbolo num fator de série formal (ex.: ≥ 0 → <span class=\"frac\"><span>1</span><span>1 − x</span></span>; par → <span class=\"frac\"><span>1</span><span>1 − x<sup>2</sup></span></span> ou <span class=\"frac\"><span>e<sup>x</sup> + e<sup>−x</sup></span><span>2</span></span>).",
+        "Simplificar o produto algébrico (decompondo em frações parciais no caso FGO, ou expandindo em exponenciais e<sup>rx</sup> no caso FGE).",
+        "Aplicar o operador de extração correto: [x<sup>n</sup>]A(x) na FGO, ou multiplicar obrigatoriamente por n! na FGE."
+      ],
+      "sanityCheck": "Expandir os primeiros 3 termos da série (n = 0, 1, 2) à mão e verificar se os coeficientes coincidem com a contagem direta do problema.",
+      "worked": {
+        "title": "Extração de Coeficientes com FGE e Restrição de Paridade",
+        "body": "<p><strong>Enunciado:</strong> Quantas palavras de comprimento n formadas com as letras do alfabeto {A, B, C} contêm um número par de letras A?</p>\n<p><strong>Passo 1 (Escolha da ferramenta):</strong> Como a ordem das letras numa palavra é relevante (<code>AB</code> é diferente de <code>BA</code>), utilizamos uma <strong>Função Geradora Exponencial (FGE)</strong>.</p><p><strong>Passo 2 (Construção dos fatores):</strong> A letra A só pode ocorrer 0, 2, 4, … vezes, contribuindo com o fator 1 + <span class=\"frac\"><span>x<sup>2</sup></span><span>2!</span></span> + <span class=\"frac\"><span>x<sup>4</sup></span><span>4!</span></span> + … = <span class=\"frac\"><span>e<sup>x</sup> + e<sup>−x</sup></span><span>2</span></span>. As letras B e C não têm restrição, contribuindo cada uma com e<sup>x</sup> = ∑<sub>k≥0</sub> <span class=\"frac\"><span>x<sup>k</sup></span><span>k!</span></span>.</p><p><strong>Passo 3 (Produto e simplificação):</strong> Multiplicando os três fatores independentes:</p><div class=\"math-block\">Â(x) = (<span class=\"frac\"><span>e<sup>x</sup> + e<sup>−x</sup></span><span>2</span></span>) · e<sup>x</sup> · e<sup>x</sup> = <span class=\"frac\"><span>e<sup>3x</sup> + e<sup>x</sup></span><span>2</span></span> = <span class=\"frac\"><span>1</span><span>2</span></span> ∑<sub>n=0</sub><sup>∞</sup> <span class=\"frac\"><span>3<sup>n</sup> x<sup>n</sup></span><span>n!</span></span> + <span class=\"frac\"><span>1</span><span>2</span></span> ∑<sub>n=0</sub><sup>∞</sup> <span class=\"frac\"><span>1<sup>n</sup> x<sup>n</sup></span><span>n!</span></span>.</div><p><strong>Passo 4 (Extração e Verificação):</strong> Extraindo o coeficiente de <span class=\"frac\"><span>x<sup>n</sup></span><span>n!</span></span> (isto é, a<sub>n</sub> = n! · [x<sup>n</sup>]Â(x)), obtemos a<sub>n</sub> = <span class=\"frac\"><span>3<sup>n</sup> + 1</span><span>2</span></span>. Verificação: para n = 1, (3 + 1)/2 = 2 (<code>B</code>, <code>C</code>); para n = 2, (9 + 1)/2 = 5 (<code>AA</code>, <code>BB</code>, <code>BC</code>, <code>CB</code>, <code>CC</code>). Exato!</p>"
+      },
+      "blanks": {
+        "intro": "Extraia o coeficiente [x<sup>n</sup>]A(x) da Função Geradora Ordinária A(x) = <span class=\"frac\"><span>1</span><span>(1 − 2x)<sup>3</sup></span></span>.",
+        "items": [
+          {
+            "before": "1. Na fórmula <span class=\"frac\"><span>1</span><span>(1 − rx)<sup>k</sup></span></span> = ∑<sub>n≥0</sub> <span class=\"binom\"><span class=\"binom-inner\"><span>n + k − 1</span><span>k − 1</span></span></span> r<sup>n</sup> x<sup>n</sup>, qual é o valor de k neste caso?",
+            "after": "",
+            "expected": "3",
+            "variants": [
+              "3"
+            ],
+            "hint": "O expoente do denominador (1 − 2x)<sup>3</sup> é k = 3."
+          },
+          {
+            "before": "2. Qual é o valor de r (a base da potência r<sup>n</sup>)?",
+            "after": "",
+            "expected": "2",
+            "variants": [
+              "2"
+            ],
+            "hint": "No fator (1 − rx), temos r = 2."
+          },
+          {
+            "before": "3. Usando <span class=\"binom\"><span class=\"binom-inner\"><span>n + 2</span><span>2</span></span></span> · 2<sup>n</sup>, qual é o valor exato do coeficiente [x<sup>2</sup>]A(x)?",
+            "after": "",
+            "expected": "24",
+            "variants": [
+              "24"
+            ],
+            "hint": "Para n = 2: C(4, 2) × 2<sup>2</sup> = 6 × 4 = 24."
+          }
+        ]
+      },
+      "lab": [
+        {
+          "q": "Na equação dos Números de Catalan x C(x)<sup>2</sup> − C(x) + 1 = 0, porque é que rejeitamos a raiz com sinal positivo <span class=\"frac\"><span>1 + √(1 − 4x)</span><span>2x</span></span>?",
+          "a": "Porque quando x → 0, o numerador tende para 1 + 1 = 2 ≠ 0, gerando um termo 1/x que não é uma série formal de potências (não existe C<sub>−1</sub>). Só o sinal menos cancela o 1 e garante C(0) = 1."
+        },
+        {
+          "q": "Qual é o erro cometido se usarmos FGO em vez de FGE para contar palavras de comprimento n com letras repetidas?",
+          "a": "A FGO apenas conta multiconjuntos (quantas vezes cada letra aparece, ignorando a ordem), esquecendo os fatores multinomiais <span class=\"frac\"><span>n!</span><span>k<sub>1</sub>! k<sub>2</sub>! k<sub>3</sub>!</span></span> que permutam as posições das letras."
+        }
+      ],
+      "traps": [
+        {
+          "trap": "Esquecer de multiplicar por n! ao extrair a<sub>n</sub> de uma Função Geradora Exponencial Â(x).",
+          "fix": "",
+          "rule": "Na FGO lê-se [x<sup>n</sup>]A(x); na FGE lê-se sempre [x<sup>n</sup> / n!]Â(x) = n! · [x<sup>n</sup>]Â(x)."
+        },
+        {
+          "trap": "Alerta de Errata UAb (2017, Cap. 4, pp. 201, 215, 233, 288): Na p. 215 falta um fator t no numerador da fração geradora, e na p. 233 o termo geral da convolução correta é b<sub>n−2k</sub> c<sub>k</sub>.",
+          "fix": "",
+          "rule": "Ao consultar exemplos do Cap. 4, confirme sempre o termo constante n = 0 e o termo linear n = 1 na expressão racional."
+        }
+      ],
+      "sources": [
+        "Carlos André & Fernando Ferreira (2000), Matemática Finita, Cap. 4 (pp. 193–284).",
+        "Errata Oficial UAb (março 2017), correções ao Cap. 4 (pp. 201, 215, 233, 288).",
+        "Herbert S. Wilf, generatingfunctionology (referência complementar para FGO/FGE)."
+      ]
+    },
+    {
+      "id": 7,
+      "sidebarTitle": "Ponte e Algoritmos",
+      "fullTitle": "Ponte Unificadora: Recorrências via Funções Geradoras e Análise de Algoritmos",
+      "hook": "No final da unidade curricular, muitos estudantes dominam cada bloco isoladamente, mas hesitam num exame integrador perante uma recorrência algorítmica que mistura somatórios, números harmónicos e séries formais. Na Engenharia Informática, os quatro blocos operam em conjunto como um único motor para estudar sucessões discretas que medem estados, comparações ou custos de execução. Este módulo constrói a ponte definitiva entre o Cálculo Finito, as Recorrências e as Funções Geradoras, aplicando-os à análise do algoritmo Quicksort e à eficiência assintótica.",
+      "objectives": [
+        "Avaliar quando resolver uma relação de recorrência pelo polinómio característico ou por Funções Geradoras Ordinárias, executando a conversão completa sem erros de reindexação.",
+        "Analisar a correção e a eficiência de algoritmos iterativos e recursivos (como o Quicksort) combinando indução, somas telescópicas com números harmónicos e notação Big-O."
+      ],
+      "concepts": [
+        {
+          "title": "Polinómio vs. FGO",
+          "prose": "<p>O método das raízes características (Bloco 3) e o método das FGO (Bloco 4) resolvem ambos recorrências lineares com coeficientes constantes, mas com mecânicas complementares. O método característico obriga a separar a<sub>n</sub><sup>(h)</sup> e a<sub>n</sub><sup>(p)</sup>, a testar manualmente a ressonância (n<sup>s</sup>) e a resolver um sistema linear no final. Pelo contrário, o pipeline das FGO absorve automaticamente tanto o termo não homogéneo como as condições iniciais a<sub>0</sub>, a<sub>1</sub> logo na equação algébrica para A(x). A ressonância surge de forma puramente automática como um fator repetido (1 − rx)<sup>m</sup> no denominador de A(x), cuja decomposição em frações parciais produz imediatamente os fatores <span class=\"binom\"><span class=\"binom-inner\"><span>n + m − 1</span><span>m − 1</span></span></span> r<sup>n</sup>.</p>",
+          "type": "svg",
+          "caption": "Convergência dos dois métodos na mesma recorrência com ressonância.",
+          "svg": "<svg viewBox=\"0 0 660 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Comparação paralela entre Polinómio Característico e FGO\">\n          <rect x=\"0\" y=\"0\" width=\"660\" height=\"260\" rx=\"10\" fill=\"#ffffff\"/>\n          <!-- Input box -->\n          <rect x=\"14\" y=\"88\" width=\"136\" height=\"84\" rx=\"8\" fill=\"#f8fafc\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n          <text x=\"82\" y=\"112\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1e1b4b\">Recorrência</text>\n          <text x=\"82\" y=\"133\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"10.5\" fill=\"#334155\">a_n-3a_{n-1}+2a_{n-2}=2^n</text>\n          <text x=\"82\" y=\"154\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"10.5\" fill=\"#475569\">a_0 = 1, a_1 = 2</text>\n\n          <!-- Split lines -->\n          <path d=\"M 150 112 L 176 58 L 194 58\" fill=\"none\" stroke=\"#1e1b4b\" stroke-width=\"1.8\"/>\n          <path d=\"M 150 148 L 176 196 L 194 196\" fill=\"none\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n\n          <!-- Top Track: Characteristic -->\n          <rect x=\"194\" y=\"22\" width=\"292\" height=\"76\" rx=\"8\" fill=\"#eef2ff\" stroke=\"#1e1b4b\" stroke-width=\"1.6\"/>\n          <text x=\"206\" y=\"42\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#1e1b4b\">Via Polinómio Característico</text>\n          <text x=\"206\" y=\"62\" font-family=\"JetBrains Mono, monospace\" font-size=\"10.5\" fill=\"#334155\">p(t)=(t-1)(t-2) → Ressonância: C·n·2^n</text>\n          <text x=\"206\" y=\"82\" font-family=\"Inter, sans-serif\" font-size=\"10.5\" fill=\"#475569\">Resolver C = 2 e depois sistema para A, B</text>\n\n          <!-- Bottom Track: FGO -->\n          <rect x=\"194\" y=\"156\" width=\"292\" height=\"82\" rx=\"8\" fill=\"#ecfdf5\" stroke=\"#059669\" stroke-width=\"1.6\"/>\n          <text x=\"206\" y=\"176\" font-family=\"Inter, sans-serif\" font-size=\"11.5\" font-weight=\"700\" fill=\"#047857\">Via Função Geradora Ordinária (FGO)</text>\n          <text x=\"206\" y=\"196\" font-family=\"JetBrains Mono, monospace\" font-size=\"10.5\" fill=\"#334155\">A(x) = (1 - 3x + 6x^2) / [(1-x)(1-2x)^2]</text>\n          <rect x=\"206\" y=\"206\" width=\"268\" height=\"22\" rx=\"5\" fill=\"#fffbeb\" stroke=\"#d97706\" stroke-width=\"1.2\"/>\n          <text x=\"340\" y=\"221\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"10.2\" font-weight=\"700\" fill=\"#b45309\">Ressonância automática no fator (1 - 2x)^2</text>\n\n          <!-- Merge lines -->\n          <path d=\"M 486 58 L 506 58 L 522 114\" fill=\"none\" stroke=\"#1e1b4b\" stroke-width=\"1.8\"/>\n          <path d=\"M 486 196 L 506 196 L 522 146\" fill=\"none\" stroke=\"#059669\" stroke-width=\"1.8\"/>\n\n          <!-- Output box -->\n          <rect x=\"522\" y=\"92\" width=\"126\" height=\"76\" rx=\"8\" fill=\"#059669\"/>\n          <text x=\"585\" y=\"118\" text-anchor=\"middle\" font-family=\"Inter, sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#d1fae5\">Solução Fechada</text>\n          <text x=\"585\" y=\"144\" text-anchor=\"middle\" font-family=\"JetBrains Mono, monospace\" font-size=\"11.5\" font-weight=\"700\" fill=\"#ffffff\">4 + (2n - 3)·2^n</text>\n        </svg>"
+        },
+        {
+          "title": "Análise Média do Quicksort",
+          "prose": "<p>O custo médio de comparações C<sub>n</sub> do algoritmo <em>Quicksort</em> sobre n elementos distintos satisfaz a recorrência com história completa C<sub>n</sub> = (n − 1) + <span class=\"frac\"><span>2</span><span>n</span></span> ∑<sub>k=0</sub><sup>n−1</sup> C<sub>k</sub> (C<sub>0</sub> = C<sub>1</sub> = 0). Para eliminar o somatório, multiplicamos por n e subtraímos a equação em n − 1, obtendo n C<sub>n</sub> = (n + 1)C<sub>n−1</sub> + 2(n − 1). Dividindo ambos os membros pelo fator integrante n(n + 1), a recorrência torna-se uma <strong>soma telescópica</strong>:<div class=\"math-block\"><span class=\"frac\"><span>C<sub>n</sub></span><span>n + 1</span></span> − <span class=\"frac\"><span>C<sub>n−1</sub></span><span>n</span></span> = <span class=\"frac\"><span>2(n − 1)</span><span>n(n + 1)</span></span> = <span class=\"frac\"><span>4</span><span>n + 1</span></span> − <span class=\"frac\"><span>2</span><span>n</span></span>.</div>Somando de k = 2 até n, obtemos a forma fechada exata C<sub>n</sub> = 2(n + 1)H<sub>n</sub> − 4n ≈ 2n ln n = O(n log n), unindo os Blocos 2 e 3.</p>",
+          "type": "code",
+          "lang": "Python · quicksort_custo_medio.py",
+          "code": "from fractions import Fraction\n\n# Verificação exata da recorrência do Quicksort:\n# C_n = (n - 1) + (2/n) * sum_{k=0}^{n-1} C_k  =>  C_n = 2*(n+1)*H_n - 4n\n\ndef H(n):\n    return sum(Fraction(1, k) for k in range(1, n + 1))\n\nC = [Fraction(0), Fraction(0)]\nfor n in range(2, 7):\n    C.append((n - 1) + Fraction(2, n) * sum(C))\n\nfor n in range(1, 7):\n    fechada = 2 * (n + 1) * H(n) - 4 * n\n    assert C[n] == fechada\n    print(f\"n={n}: C_n={str(C[n]):>6s} (~{float(C[n]):5.2f}) | fechada={str(fechada):>6s} [OK]\")"
+        },
+        {
+          "title": "Invariantes e Eficiência O(log n)",
+          "prose": "<p>A correção formal de algoritmos iterativos (Biggs, Cap. 7, pp. 140–151) apoia-se em <strong>invariantes de ciclo</strong> provados por Indução Matemática: uma expressão que mantém o seu valor constante antes e depois de cada iteração. Na exponenciação rápida de m<sup>n</sup> por quadratura repetida (Algoritmo B), mantemos o invariante z · x<sup>y</sup> = m<sup>n</sup>: sempre que y é par, fazemos x ← x<sup>2</sup> e y ← y / 2; quando y é ímpar, fazemos z ← z · x e y ← y − 1. Como cada par de passos reduz y pelo menos para metade, o número de multiplicações cresce como O(log<sub>2</sub> n) em vez de O(n).</p>",
+          "type": "code",
+          "lang": "Python · exponenciacao_invariante.py",
+          "code": "# Exponenciação rápida (Biggs, Cap. 7.7) com verificação de invariante:\ndef potencia_rapida(m, n):\n    x, y, z = m, n, 1\n    mults = 0\n    invariante = m ** n\n    while y > 0:\n        assert z * (x ** y) == invariante  # Invariante de ciclo\n        if y % 2 == 1:\n            z *= x\n            y -= 1\n            mults += 1\n        if y > 0:\n            x *= x\n            y //= 2\n            mults += 1\n    assert z == invariante\n    return z, mults\n\nfor n in [10, 15, 55, 100]:\n    val, passos = potencia_rapida(2, n)\n    print(f\"2^{n:<3d} calculado em {passos:2d} multiplicações (vs {n} na via ingénua)\")"
+        }
+      ],
+      "dictionary": [
+        {
+          "term": "Pipeline FGO para Recorrências",
+          "read": "Conversão de recorrência em função geradora",
+          "def": "Procedimento de multiplicar a recorrência por x<sup>n</sup>, somar a partir do primeiro índice válido (n ≥ k) e isolar A(x) como fração racional.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Requer atenção rigorosa aos termos iniciais a<sub>0</sub>, a<sub>1</sub> x, … subtraídos.</p>"
+        },
+        {
+          "term": "Fator Integrante Discreto",
+          "read": "Fator de normalização telescópica",
+          "def": "Fator dependente de n (como <span class=\"frac\"><span>1</span><span>n(n + 1)</span></span> no Quicksort) que transforma uma recorrência de coeficientes variáveis numa diferença telescópica.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Análise de algoritmos e recorrências de 1.ª ordem não constantes.</p>"
+        },
+        {
+          "term": "Invariante de Ciclo",
+          "read": "Propriedade invariante de iteração",
+          "def": "Afirmação lógica verdadeira antes de entrar no ciclo e preservada por cada execução do corpo do ciclo, provada por indução.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Verificação formal de programas (Biggs, Sec. 7.4).</p>"
+        },
+        {
+          "term": "Notação O(f(n))",
+          "read": "Ordem assintótica superior (Big-O)",
+          "def": "Diz-se que T(n) = O(f(n)) se existem constantes c &gt; 0 e n<sub>0</sub> tais que 0 ≤ T(n) ≤ c · f(n) para todo o n ≥ n<sub>0</sub>.<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Classificação de eficiência temporal e espacial de algoritmos.</p>"
+        },
+        {
+          "term": "Reindexação de Somatórios",
+          "read": "Mudança de variável em séries",
+          "def": "Transformação ∑<sub>n≥2</sub> a<sub>n−1</sub> x<sup>n</sup> = x ∑<sub>m≥1</sub> a<sub>m</sub> x<sup>m</sup> = x(A(x) − a<sub>0</sub>) usada para expressar somas deslocadas em termos de A(x).<p class=\"dict-domain\"><strong>Domínio e uso:</strong> Passo crítico onde ocorre a maioria dos erros em FGO.</p>"
+        }
+      ],
+      "protocol": [
+        "Avaliar a ferramenta mais económica: recorrência homogénea simples ou raízes complexas → Polinómio Característico; não homogénea complexa ou convolução → FGO; somatório com história completa → Diferença entre n e n − 1 + Fator Integrante.",
+        "No pipeline FGO, multiplicar a recorrência por x<sup>n</sup> e somar exatamente para n ≥ k (onde k é a ordem da recorrência).",
+        "Substituir cada somatório deslocado pela expressão exata em A(x) subtraindo os termos em falta (ex.: A(x) − a<sub>0</sub> − a<sub>1</sub> x).",
+        "Isolar A(x), decompor em frações parciais, extrair [x<sup>n</sup>]A(x) e confirmar a forma fechada em n = 0, 1, 2, 3."
+      ],
+      "sanityCheck": "Antes de decompor A(x) em frações parciais, confirme sempre que A(0) = a<sub>0</sub> avaliando a fração racional em x = 0; se não coincidir, há um erro de reindexação.",
+      "worked": {
+        "title": "Resolução da Recorrência com Ressonância pela Via FGO",
+        "body": "<p><strong>Enunciado:</strong> Resolva a<sub>n</sub> − 3a<sub>n−1</sub> + 2a<sub>n−2</sub> = 2<sup>n</sup> (n ≥ 2) com a<sub>0</sub> = 1, a<sub>1</sub> = 2 através da Função Geradora Ordinária A(x) = ∑<sub>n≥0</sub> a<sub>n</sub> x<sup>n</sup>.</p>\n<p><strong>Passo 1 (Multiplicação por x<sup>n</sup> e soma para n ≥ 2):</strong></p><div class=\"math-block\">∑<sub>n=2</sub><sup>∞</sup> a<sub>n</sub> x<sup>n</sup> − 3x ∑<sub>n=2</sub><sup>∞</sup> a<sub>n−1</sub> x<sup>n−1</sup> + 2x<sup>2</sup> ∑<sub>n=2</sub><sup>∞</sup> a<sub>n−2</sub> x<sup>n−2</sup> = ∑<sub>n=2</sub><sup>∞</sup> (2x)<sup>n</sup>.</div><p><strong>Passo 2 (Expressão em A(x) e condições iniciais):</strong> Substituindo a<sub>0</sub> = 1 e a<sub>1</sub> = 2:</p><div class=\"math-block\">(A(x) − 1 − 2x) − 3x(A(x) − 1) + 2x<sup>2</sup> A(x) = <span class=\"frac\"><span>4x<sup>2</sup></span><span>1 − 2x</span></span>.</div><p>Agrupando os termos em A(x) e passando os restantes para o segundo membro:</p><div class=\"math-block\">(1 − 3x + 2x<sup>2</sup>)A(x) = 1 − x + <span class=\"frac\"><span>4x<sup>2</sup></span><span>1 − 2x</span></span> = <span class=\"frac\"><span>(1 − x)(1 − 2x) + 4x<sup>2</sup></span><span>1 − 2x</span></span> = <span class=\"frac\"><span>1 − 3x + 6x<sup>2</sup></span><span>1 − 2x</span></span>.</div><p>Como 1 − 3x + 2x<sup>2</sup> = (1 − x)(1 − 2x), obtemos A(x) = <span class=\"frac\"><span>1 − 3x + 6x<sup>2</sup></span><span>(1 − x)(1 − 2x)<sup>2</sup></span></span>. Note que A(0) = 1 = a<sub>0</sub> (Sanity Check aprovado!).</p><p><strong>Passo 3 (Frações parciais e extração):</strong> Decompondo, A(x) = <span class=\"frac\"><span>4</span><span>1 − x</span></span> − <span class=\"frac\"><span>5</span><span>1 − 2x</span></span> + <span class=\"frac\"><span>2</span><span>(1 − 2x)<sup>2</sup></span></span>. Extraindo [x<sup>n</sup>]A(x):</p><div class=\"math-block\">a<sub>n</sub> = 4 − 5·2<sup>n</sup> + 2(n + 1)2<sup>n</sup> = 4 + (2n − 3)2<sup>n</sup>.</div><p><strong>Verificação:</strong> n = 0 → 1, n = 1 → 2, n = 2 → 8, n = 3 → 28. Idêntico ao método característico!</p>"
+      },
+      "blanks": {
+        "intro": "Complete os passos de conversão da recorrência a<sub>n</sub> = 2a<sub>n−1</sub> + 1 (n ≥ 1, com a<sub>0</sub> = 0, Torres de Hanói) para Função Geradora Ordinária.",
+        "items": [
+          {
+            "before": "1. Somando ∑<sub>n=1</sub><sup>∞</sup> a<sub>n</sub> x<sup>n</sup> = 2x ∑<sub>n=1</sub><sup>∞</sup> a<sub>n−1</sub> x<sup>n−1</sup> + ∑<sub>n=1</sub><sup>∞</sup> x<sup>n</sup> com a<sub>0</sub> = 0, qual é a expressão racional do termo ∑<sub>n=1</sub><sup>∞</sup> x<sup>n</sup>?",
+            "after": "",
+            "expected": "x/(1-x)",
+            "variants": [
+              "x/(1-x)",
+              "x / (1 - x)"
+            ],
+            "hint": "A série geométrica começando em n = 1 vale x + x<sup>2</sup> + … = x / (1 − x)."
+          },
+          {
+            "before": "2. Isolando A(x) em (1 − 2x)A(x) = <span class=\"frac\"><span>x</span><span>1 − x</span></span> e decompondo em frações parciais <span class=\"frac\"><span>P</span><span>1 − 2x</span></span> + <span class=\"frac\"><span>Q</span><span>1 − x</span></span>, qual é o valor de P?",
+            "after": "",
+            "expected": "1",
+            "variants": [
+              "1",
+              "+1"
+            ],
+            "hint": "1/(1 − 2x) − 1/(1 − x) = ((1 − x) − (1 − 2x)) / ((1 − 2x)(1 − x)) = x / ((1 − 2x)(1 − x)), logo P = 1 e Q = −1."
+          },
+          {
+            "before": "3. Extraindo [x<sup>n</sup>]A(x), qual é o valor de a<sub>4</sub> (número mínimo de movimentos para 4 discos)?",
+            "after": "",
+            "expected": "15",
+            "variants": [
+              "15"
+            ],
+            "hint": "a<sub>n</sub> = 2<sup>n</sup> − 1, logo a<sub>4</sub> = 16 − 1 = 15."
+          }
+        ]
+      },
+      "lab": [
+        {
+          "q": "Na conversão da recorrência a<sub>n</sub> = 2a<sub>n−1</sub> + 1 (n ≥ 1) para FGO, o que muda se o termo independente for somado desde n = 0 em vez de n = 1?",
+          "a": "Se somarmos ∑<sub>n=0</sub><sup>∞</sup> x<sup>n</sup> = <span class=\"frac\"><span>1</span><span>1 − x</span></span>, introduzimos indevidamente a parcela 1 em n = 0, violando a condição inicial a<sub>0</sub> = 0 e obtendo A(0) = 1 em vez de 0."
+        },
+        {
+          "q": "Na análise do Quicksort, qual é o número exato de comparações médias C<sub>3</sub> para ordenar 3 elementos distintos?",
+          "a": "Pela forma fechada C<sub>3</sub> = 2(4)H<sub>3</sub> − 12 = 8 · <span class=\"frac\"><span>11</span><span>6</span></span> − 12 = <span class=\"frac\"><span>44</span><span>3</span></span> − <span class=\"frac\"><span>36</span><span>3</span></span> = <span class=\"frac\"><span>8</span><span>3</span></span> ≈ 2,67 comparações."
+        }
+      ],
+      "traps": [
+        {
+          "trap": "Somar o termo não homogéneo g(n)x<sup>n</sup> a partir de n = 0 quando a recorrência só é válida para n ≥ 2.",
+          "fix": "",
+          "rule": "Ambos os membros da recorrência têm de ser somados exatamente a partir do mesmo índice inicial n = k."
+        },
+        {
+          "trap": "Esquecer de subtrair a<sub>0</sub> (ou a<sub>0</sub> + a<sub>1</sub> x) ao reescrever ∑<sub>n≥2</sub> a<sub>n</sub> x<sup>n</sup> em função de A(x).",
+          "fix": "",
+          "rule": "Faça sempre o teste A(0) = a<sub>0</sub> imediatamente após isolar a fração racional A(x)."
+        }
+      ],
+      "sources": [
+        "Carlos André & Fernando Ferreira (2000), Matemática Finita, Caps. 2, 3 e 4.",
+        "Norman L. Biggs (2007), Discrete Mathematics, Cap. 7 (Algorithms and their efficiency, pp. 136–156).",
+        "Cardoso, Szymański & Rostami (2009), Matemática Discreta, Cap. 5."
+      ]
+    }
+  ],
+  "exam": [
+    {
+      "id": 1,
+      "moduleId": 1,
+      "topic": "Bloco 0 · Fundações e Provas",
+      "question": "Numa demonstração por Indução Matemática de uma propriedade sobre a sucessão definida por u<sub>1</sub> = 3, u<sub>2</sub> = 5 e u<sub>n</sub> = 3u<sub>n−1</sub> − 2u<sub>n−2</sub> (n ≥ 3), qual é a estrutura logicamente indispensável?",
+      "options": [
+        "Usar Indução Fraca com apenas o caso base n = 1, pois o passo indutivo deduz u<sub>k+1</sub> apenas a partir de u<sub>k</sub>.",
+        "Usar Indução Forte verificando dois casos base (n = 1 e n = 2), pois u<sub>k+1</sub> depende simultaneamente de u<sub>k</sub> e u<sub>k−1</sub>.",
+        "Assumir a validade da fórmula em n = k + 1 e simplificar até obter a identidade 0 = 0.",
+        "Verificar a fórmula para n = 1, 2, 3, 4, 5 e concluir por analogia empírica."
+      ],
+      "correct": "Usar Indução Forte verificando dois casos base (n = 1 e n = 2), pois u<sub>k+1</sub> depende simultaneamente de u<sub>k</sub> e u<sub>k−1</sub>.",
+      "explanation": "Como a recorrência tem ordem 2, o cálculo de u<sub>k+1</sub> exige a validade simultânea da fórmula em k e k − 1. Por isso, é obrigatória a Indução Forte com dois casos base (n = 1 e n = 2) para que o passo indutivo comece de forma válida em k ≥ 2.",
+      "errorRule": "Uma recorrência de ordem d exige sempre d casos base e Indução Forte."
+    },
+    {
+      "id": 2,
+      "moduleId": 2,
+      "topic": "Bloco 1 · Combinatória Enumerativa",
+      "question": "Pretende-se distribuir n tarefas distinguíveis por m servidores distinguíveis de modo que nenhum servidor fique ocioso (pelo menos uma tarefa por servidor). Qual expressão da Tabela dos Doze Caminhos conta exatamente estas atribuições?",
+      "options": [
+        "m<sup>n</sup>",
+        "<span class=\"binom\"><span class=\"binom-inner\"><span>n − 1</span><span>m − 1</span></span></span>",
+        "m! · S(n, m)",
+        "S(n, m)"
+      ],
+      "correct": "m! · S(n, m)",
+      "explanation": "Com objetos (tarefas) distinguíveis e caixas (servidores) distinguíveis sob a restrição de nenhuma caixa vazia, contamos funções sobrejetivas de [n] em [m]. Particiona-se [n] em m blocos não vazios de S(n, m) formas e atribuem-se os m blocos aos m servidores rotulados de m! maneiras, totalizando m! · S(n, m).",
+      "errorRule": "S(n, m) assume caixas indistinguíveis; quando as caixas são distinguíveis, multiplique sempre por m!."
+    },
+    {
+      "id": 3,
+      "moduleId": 2,
+      "topic": "Bloco 1 · Estrelas e Barras",
+      "question": "Quantas soluções inteiras satisfazem a equação x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> = 12 sujeita às restrições x<sub>1</sub> ≥ 2, x<sub>2</sub> ≥ 3 e x<sub>3</sub> ≥ 1?",
+      "options": [
+        "<span class=\"binom\"><span class=\"binom-inner\"><span>14</span><span>2</span></span></span> = 91",
+        "<span class=\"binom\"><span class=\"binom-inner\"><span>8</span><span>2</span></span></span> = 28",
+        "<span class=\"binom\"><span class=\"binom-inner\"><span>6</span><span>2</span></span></span> = 15",
+        "<span class=\"binom\"><span class=\"binom-inner\"><span>11</span><span>2</span></span></span> = 55"
+      ],
+      "correct": "<span class=\"binom\"><span class=\"binom-inner\"><span>8</span><span>2</span></span></span> = 28",
+      "explanation": "Normalizando os limites inferiores com y<sub>1</sub> = x<sub>1</sub> − 2 ≥ 0, y<sub>2</sub> = x<sub>2</sub> − 3 ≥ 0 e y<sub>3</sub> = x<sub>3</sub> − 1 ≥ 0, obtemos y<sub>1</sub> + y<sub>2</sub> + y<sub>3</sub> = 12 − (2 + 3 + 1) = 6. Por Estrelas e Barras (6 estrelas e 3 − 1 = 2 barras), existem <span class=\"binom\"><span class=\"binom-inner\"><span>6 + 3 − 1</span><span>3 − 1</span></span></span> = <span class=\"binom\"><span class=\"binom-inner\"><span>8</span><span>2</span></span></span> = 28 soluções.",
+      "errorRule": "Subtraia sempre a soma de todos os limites inferiores antes de aplicar <span class=\"binom\"><span class=\"binom-inner\"><span>m + k − 1</span><span>k − 1</span></span></span>."
+    },
+    {
+      "id": 4,
+      "moduleId": 3,
+      "topic": "Oficina · Bijeções e Ferrers",
+      "question": "Considere a partição numérica λ = 7 + 4 + 4 + 2 + 1 do inteiro 18. O que afirma corretamente a bijeção por conjugação de Diagramas de Ferrers sobre a partição conjugada λ′?",
+      "options": [
+        "A partição conjugada λ′ tem exatamente 7 parcelas e a sua maior parcela é 5.",
+        "A partição conjugada λ′ tem exatamente 5 parcelas e a sua maior parcela é 7.",
+        "A partição conjugada λ′ tem soma igual a 18 − 7 = 11.",
+        "A partição conjugada λ′ possui todas as parcelas distintas entre si."
+      ],
+      "correct": "A partição conjugada λ′ tem exatamente 7 parcelas e a sua maior parcela é 5.",
+      "explanation": "A partição λ tem 5 linhas (parcelas) e a maior linha tem 7 pontos (colunas). Como a conjugação troca linhas por colunas preservando o total de 18 pontos, λ′ tem exatamente 7 parcelas e a sua maior parcela é 5.",
+      "errorRule": "Na conjugação de Ferrers, n.º de parcelas ↔ maior parcela."
+    },
+    {
+      "id": 5,
+      "moduleId": 4,
+      "topic": "Bloco 2 · Cálculo Finito",
+      "question": "Um estudante calcula ∑<sub>k=0</sub><sup>n</sup> k<sup><span class=\"fall\">2</span></sup> aplicando o Teorema Fundamental do Cálculo Finito e escreve <span class=\"frac\"><span>n<sup><span class=\"fall\">3</span></sup></span><span>3</span></span>. Qual é o diagnóstico exato deste resultado?",
+      "options": [
+        "Está correto, pois Δ(k<sup><span class=\"fall\">3</span></sup>/3) = k<sup><span class=\"fall\">2</span></sup> e o limite superior da soma é n.",
+        "Está incorreto: esqueceu-se de avaliar a antidiferença no limite superior n + 1, pelo que a resposta correta é <span class=\"frac\"><span>(n + 1)<sup><span class=\"fall\">3</span></sup></span><span>3</span></span>.",
+        "Está incorreto: falta dividir por 2! devido às permutações dos índices.",
+        "Está incorreto: potências fatoriais descendentes só admitem antidiferença para k ≥ 2."
+      ],
+      "correct": "Está incorreto: esqueceu-se de avaliar a antidiferença no limite superior n + 1, pelo que a resposta correta é <span class=\"frac\"><span>(n + 1)<sup><span class=\"fall\">3</span></sup></span><span>3</span></span>.",
+      "explanation": "Pela Lei Telescópica, ∑<sub>k=0</sub><sup>n</sup> ΔF<sub>k</sub> = F<sub>n+1</sub> − F<sub>0</sub>. Como Δ(k<sup><span class=\"fall\">3</span></sup>/3) = k<sup><span class=\"fall\">2</span></sup>, a soma vale <span class=\"frac\"><span>(n + 1)<sup><span class=\"fall\">3</span></sup></span><span>3</span></span> − 0. Testando em n = 2: a soma direta é 0 + 0 + 2 = 2; <span class=\"frac\"><span>3<sup><span class=\"fall\">3</span></sup></span><span>3</span></span> = <span class=\"frac\"><span>6</span><span>3</span></span> = 2, enquanto <span class=\"frac\"><span>2<sup><span class=\"fall\">3</span></sup></span><span>3</span></span> = 0.",
+      "errorRule": "Em somatórios ∑<sub>k=m</sub><sup>n</sup> ΔF<sub>k</sub>, avalie sempre o limite superior em n + 1."
+    },
+    {
+      "id": 6,
+      "moduleId": 4,
+      "topic": "Bloco 2 · Somação por Partes",
+      "question": "Na fórmula da Somação por Partes ∑<sub>k=m</sub><sup>n</sup> a<sub>k</sub> Δb<sub>k</sub> = [a<sub>k</sub> b<sub>k</sub>]<sub>m</sub><sup>n+1</sup> − ∑<sub>k=m</sub><sup>n</sup> (?) · Δa<sub>k</sub>, qual fator completa corretamente o segundo somatório?",
+      "options": [
+        "b<sub>k</sub>",
+        "b<sub>k−1</sub>",
+        "b<sub>k+1</sub>",
+        "Δb<sub>k</sub>"
+      ],
+      "correct": "b<sub>k+1</sub>",
+      "explanation": "A identidade deriva diretamente da regra do produto para diferenças finitas: Δ(a<sub>k</sub> b<sub>k</sub>) = a<sub>k+1</sub> b<sub>k+1</sub> − a<sub>k</sub> b<sub>k</sub> = a<sub>k</sub>(b<sub>k+1</sub> − b<sub>k</sub>) + b<sub>k+1</sub>(a<sub>k+1</sub> − a<sub>k</sub>) = a<sub>k</sub> Δb<sub>k</sub> + b<sub>k+1</sub> Δa<sub>k</sub>. Logo, o fator deslocado obrigatório é b<sub>k+1</sub>.",
+      "errorRule": "Nunca esqueça o deslocamento de índice b<sub>k+1</sub> na Somação por Partes."
+    },
+    {
+      "id": 7,
+      "moduleId": 5,
+      "topic": "Bloco 3 · Recorrências e Ressonância",
+      "question": "Considere a recorrência linear não homogénea a<sub>n</sub> − 6a<sub>n−1</sub> + 9a<sub>n−2</sub> = 3<sup>n</sup>. Qual é a forma mínima correta do palpite para a solução particular a<sub>n</sub><sup>(p)</sup>?",
+      "options": [
+        "a<sub>n</sub><sup>(p)</sup> = C · 3<sup>n</sup>",
+        "a<sub>n</sub><sup>(p)</sup> = C n · 3<sup>n</sup>",
+        "a<sub>n</sub><sup>(p)</sup> = C n<sup>2</sup> · 3<sup>n</sup>",
+        "a<sub>n</sub><sup>(p)</sup> = (C<sub>1</sub> n + C<sub>0</sub>) · 3<sup>n</sup>"
+      ],
+      "correct": "a<sub>n</sub><sup>(p)</sup> = C n<sup>2</sup> · 3<sup>n</sup>",
+      "explanation": "O polinómio característico é t<sup>2</sup> − 6t + 9 = (t − 3)<sup>2</sup> = 0, pelo que r = 3 é raiz de multiplicidade s = 2. Como a base do termo não homogéneo g(n) = 3<sup>n</sup> coincide com esta raiz dupla, o teste de ressonância exige multiplicar a constante C por n<sup>2</sup>, resultando em C n<sup>2</sup> · 3<sup>n</sup>.",
+      "errorRule": "Multiplique sempre o palpite particular por n<sup>s</sup>, onde s é a multiplicidade exata de r em p(t)."
+    },
+    {
+      "id": 8,
+      "moduleId": 5,
+      "topic": "Bloco 3 · Recorrências Homogéneas",
+      "question": "Para a recorrência x<sub>n</sub> = 5x<sub>n−1</sub> − 6x<sub>n−2</sub> com x<sub>0</sub> = 1 e x<sub>1</sub> = 4 (exemplo corrigido na Errata Oficial UAb 2017, p. 167), qual é o valor fechado de x<sub>n</sub>?",
+      "options": [
+        "x<sub>n</sub> = 2·3<sup>n</sup> − 2<sup>n</sup>",
+        "x<sub>n</sub> = 3<sup>n</sup> + 2<sup>n</sup>",
+        "x<sub>n</sub> = 3·2<sup>n</sup> − 2·3<sup>n</sup>",
+        "x<sub>n</sub> = (1 + 3n)2<sup>n</sup>"
+      ],
+      "correct": "x<sub>n</sub> = 2·3<sup>n</sup> − 2<sup>n</sup>",
+      "explanation": "O polinómio característico t<sup>2</sup> − 5t + 6 = (t − 2)(t − 3) = 0 dá x<sub>n</sub> = A·2<sup>n</sup> + B·3<sup>n</sup>. Impondo x<sub>0</sub> = A + B = 1 e x<sub>1</sub> = 2A + 3B = 4, obtemos B = 2 e A = −1, logo x<sub>n</sub> = 2·3<sup>n</sup> − 2<sup>n</sup>. Em n = 2, 2(9) − 4 = 14 = 5(4) − 6(1).",
+      "errorRule": "Valide sempre a solução fechada de recorrências calculando x<sub>0</sub>, x<sub>1</sub> e x<sub>2</sub>."
+    },
+    {
+      "id": 9,
+      "moduleId": 6,
+      "topic": "Bloco 4 · Funções Geradoras",
+      "question": "Qual é o coeficiente [x<sup>n</sup>]A(x) da Função Geradora Ordinária A(x) = <span class=\"frac\"><span>1</span><span>(1 − 3x)<sup>2</sup></span></span>?",
+      "options": [
+        "3<sup>n</sup>",
+        "(n + 1) · 3<sup>n</sup>",
+        "n · 3<sup>n</sup>",
+        "<span class=\"frac\"><span>(n + 1) · 3<sup>n</sup></span><span>n!</span></span>"
+      ],
+      "correct": "(n + 1) · 3<sup>n</sup>",
+      "explanation": "Pela expansão binomial negativa <span class=\"frac\"><span>1</span><span>(1 − rx)<sup>k</sup></span></span> = ∑<sub>n≥0</sub> <span class=\"binom\"><span class=\"binom-inner\"><span>n + k − 1</span><span>k − 1</span></span></span> r<sup>n</sup> x<sup>n</sup> com k = 2 e r = 3, obtemos <span class=\"binom\"><span class=\"binom-inner\"><span>n + 1</span><span>1</span></span></span> · 3<sup>n</sup> = (n + 1)3<sup>n</sup>. Para n = 0 dá 1 e para n = 1 dá 6, coincidindo com (1 − 3x)<sup>−2</sup> = 1 + 6x + 27x<sup>2</sup> + …",
+      "errorRule": "Para (1 − rx)<sup>−2</sup>, o coeficiente binomial é <span class=\"binom\"><span class=\"binom-inner\"><span>n + 1</span><span>1</span></span></span> = n + 1 (e não n)."
+    },
+    {
+      "id": 10,
+      "moduleId": 7,
+      "topic": "Ponte Unificadora · FGE e Algoritmos",
+      "question": "Pretende-se contar o número a<sub>n</sub> de palavras de comprimento n sobre o alfabeto {A, B, C} em que a letra A ocorre um número par de vezes. Qual das afirmações descreve corretamente a modelação e a extração?",
+      "options": [
+        "Usa-se FGO A(x) = <span class=\"frac\"><span>1</span><span>(1 − x<sup>2</sup>)(1 − x)<sup>2</sup></span></span> e extrai-se a<sub>n</sub> = [x<sup>n</sup>]A(x).",
+        "Usa-se FGE Â(x) = <span class=\"frac\"><span>e<sup>3x</sup> + e<sup>x</sup></span><span>2</span></span> e extrai-se a<sub>n</sub> = [x<sup>n</sup>]Â(x) = <span class=\"frac\"><span>3<sup>n</sup> + 1</span><span>2 · n!</span></span>.",
+        "Usa-se FGE Â(x) = <span class=\"frac\"><span>e<sup>3x</sup> + e<sup>x</sup></span><span>2</span></span> e extrai-se a<sub>n</sub> = n! · [x<sup>n</sup>]Â(x) = <span class=\"frac\"><span>3<sup>n</sup> + 1</span><span>2</span></span>.",
+        "Usa-se FGO A(x) = <span class=\"frac\"><span>1</span><span>1 − 3x</span></span> e divide-se o resultado por 2."
+      ],
+      "correct": "Usa-se FGE Â(x) = <span class=\"frac\"><span>e<sup>3x</sup> + e<sup>x</sup></span><span>2</span></span> e extrai-se a<sub>n</sub> = n! · [x<sup>n</sup>]Â(x) = <span class=\"frac\"><span>3<sup>n</sup> + 1</span><span>2</span></span>.",
+      "explanation": "Como a ordem das letras numa palavra é relevante, aplica-se uma FGE: o fator par de A é <span class=\"frac\"><span>e<sup>x</sup> + e<sup>−x</sup></span><span>2</span></span> e cada outra letra contribui com e<sup>x</sup>, dando Â(x) = <span class=\"frac\"><span>e<sup>3x</sup> + e<sup>x</sup></span><span>2</span></span>. Na extração da FGE multiplica-se obrigatoriamente por n!, resultando em a<sub>n</sub> = <span class=\"frac\"><span>3<sup>n</sup> + 1</span><span>2</span></span> (em n = 1: 2 palavras, <code>B</code> e <code>C</code>).",
+      "errorRule": "Ordem relevante pede FGE, e na FGE extrai-se sempre a<sub>n</sub> = n! · [x<sup>n</sup>]Â(x)."
+    }
+  ]
+}

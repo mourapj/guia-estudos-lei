@@ -100,6 +100,19 @@ function escapeHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+function htmlToPlainMath(s) {
+  return String(s || "")
+    .replace(/<span class="binom stirling-brace"><span class="binom-inner"><span>([\s\S]*?)<\/span><span>([\s\S]*?)<\/span><\/span><\/span>/g, "S($1, $2)")
+    .replace(/<span class="binom stirling-bracket"><span class="binom-inner"><span>([\s\S]*?)<\/span><span>([\s\S]*?)<\/span><\/span><\/span>/g, "[$1, $2]")
+    .replace(/<span class="binom"><span class="binom-inner"><span>([\s\S]*?)<\/span><span>([\s\S]*?)<\/span><\/span><\/span>/g, "C($1, $2)")
+    .replace(/<span class="frac"><span>([\s\S]*?)<\/span><span>([\s\S]*?)<\/span><\/span>/g, "($1)/($2)")
+    .replace(/<sup>([\s\S]*?)<\/sup>/g, "^($1)")
+    .replace(/<sub>([\s\S]*?)<\/sub>/g, "_$1")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function copyTextFallback(text) {
   const ta = document.createElement("textarea");
   ta.value = text;
@@ -557,7 +570,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <p class="cover-subtitle">${escapeHtml(meta.subtitle)}</p>
       <div class="cover-obj-box">
         <h2>No final deste curso, será capaz de:</h2>
-        <ul>${meta.objectives.map((o) => `<li>${escapeHtml(o)}</li>`).join("")}</ul>
+        <ul>${meta.objectives.map((o) => `<li>${formatMath(o)}</li>`).join("")}</ul>
       </div>
       <div class="cover-actions">
         <button type="button" class="btn btn-primary" data-action="start-course">${startLabel}</button>
@@ -654,7 +667,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const dictHtml = mod.dictionary.map((d, idx) => `
       <div class="acc-item">
         <button type="button" class="acc-trigger" aria-expanded="false" data-action="toggle-acc" data-acc="${idx}">
-          <span>${escapeHtml(d.term)} <small style="color:var(--text-muted); font-weight:400;">(${escapeHtml(d.read)})</small></span>
+          <span>${formatMath(d.term)} <small style="color:var(--text-muted); font-weight:400;">(${escapeHtml(d.read)})</small></span>
           <span aria-hidden="true">+</span>
         </button>
         <div class="acc-body hidden" id="acc-body-${idx}">${formatMath(d.def)}</div>
@@ -679,16 +692,37 @@ document.addEventListener("DOMContentLoaded", () => {
     const labHtml = mod.lab.map((l, idx) => `
       <div class="lab-card">
         <p style="margin:0 0 0.5rem;"><strong>Cenário ${idx + 1}:</strong> ${formatMath(l.q)}</p>
-        <div id="lab-ans-${id}-${idx}" class="lab-answer hidden">${formatMath(escapeHtml(l.a))}</div>
+        <div id="lab-ans-${id}-${idx}" class="lab-answer hidden">${formatMath(l.a)}</div>
         <button type="button" class="btn btn-secondary btn-sm" data-action="toggle-lab" data-target="lab-ans-${id}-${idx}">Revelar resposta</button>
       </div>`).join("");
 
     const trapsHtml = mod.traps.map((t) => `
       <div class="trap-card">
         <p style="margin:0 0 0.4rem;"><strong>Armadilha:</strong> ${formatMath(t.trap)}</p>
-        <p style="margin:0; color:var(--text-sec);"><strong>Correção:</strong> ${formatMath(t.fix)}</p>
-        <div class="trap-rule">Regra de Ouro: ${escapeHtml(t.rule)}</div>
+        ${t.fix ? `<p style="margin:0; color:var(--text-sec);"><strong>Correção:</strong> ${formatMath(t.fix)}</p>` : ""}
+        <div class="trap-rule">Regra de Ouro: ${formatMath(t.rule)}</div>
       </div>`).join("");
+
+    const videoHtml = mod.video ? `
+      <h2 class="section-heading"><span class="sec-badge">▶</span> Vídeo de Apoio</h2>
+      <div class="card">
+        <p style="margin:0; color:var(--text-sec);">${formatMath(mod.video.intro)}</p>
+        <div class="video-wrapper">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(mod.video.id)}?rel=0"
+            title="${escapeHtml(mod.video.title)}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            loading="lazy"
+          ></iframe>
+        </div>
+        <div class="video-footer">
+          <span><strong>${escapeHtml(mod.video.title)}</strong> (${escapeHtml(mod.video.channel)}) · ${escapeHtml(mod.video.langNote)}</span>
+          <a class="video-fallback-link" href="https://www.youtube.com/watch?v=${encodeURIComponent(mod.video.id)}" target="_blank" rel="noopener noreferrer">
+            Ver no YouTube ↗
+          </a>
+        </div>
+      </div>` : "";
 
     const currentPos = data.modules.findIndex((m) => m.id === id);
     const prevId = currentPos > 0 ? data.modules[currentPos - 1].id : null;
@@ -715,6 +749,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <h2 class="section-heading"><span class="sec-badge">01</span> Intuição e Enquadramento</h2>
       <div class="card"><p style="margin:0; color:var(--text-sec);">${formatMath(mod.hook)}</p></div>
+
+      ${videoHtml}
 
       <h2 class="section-heading"><span class="sec-badge">02</span> Conceitos Profundos</h2>
       <div class="tabs-bar" role="tablist" aria-label="Conceitos do módulo">${tabsBar}</div>
@@ -789,8 +825,8 @@ document.addEventListener("DOMContentLoaded", () => {
       </footer>
 
       <div class="module-nav-footer">
-        ${prevId ? `<button type="button" class="btn btn-secondary" data-action="go-module" data-id="${prevId}">← Módulo Anterior</button>` : `<span></span>`}
-        ${nextId
+        ${prevId !== null ? `<button type="button" class="btn btn-secondary" data-action="go-module" data-id="${prevId}">← Módulo Anterior</button>` : `<span></span>`}
+        ${nextId !== null
           ? `<button type="button" class="btn btn-primary" data-action="go-module" data-id="${nextId}">Módulo Seguinte →</button>`
           : `<button type="button" class="btn btn-primary" data-action="go-exam">Avançar para Simulado Final →</button>`}
       </div>`;
@@ -865,7 +901,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const errLogHtml = missed.length === 0
         ? `<p style="color:#6EE7B7; margin:0;">Excelente! Não registou erros nesta sessão.</p>`
         : `<ul style="margin:0.5rem 0 1rem; padding-left:1.2rem; color:var(--text-sec);">
-            ${missed.map((r) => `<li style="margin-bottom:0.45rem;"><strong>${escapeHtml(r.question.topic)}:</strong> ${escapeHtml(r.question.errorRule)}</li>`).join("")}
+            ${missed.map((r) => `<li style="margin-bottom:0.45rem;"><strong>${escapeHtml(r.question.topic)}:</strong> ${formatMath(r.question.errorRule)}</li>`).join("")}
            </ul>
            <button type="button" class="btn btn-secondary btn-sm" id="copy-errlog-btn" data-action="copy-errlog">Copiar Caderno de Erros (Markdown)</button>`;
 
@@ -919,7 +955,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function normalizeVal(v) {
-    return String(v).trim().toLowerCase().replace(/\s+/g, " ").replace(/,/g, ".");
+    return String(v).trim().toLowerCase().replace(/\u2212/g, "-").replace(/\s+/g, " ").replace(/,/g, ".");
+  }
+
+  function normalizeCompact(v) {
+    return normalizeVal(v).replace(/\s+/g, "");
   }
 
   function closeDrawer() {
@@ -1040,13 +1080,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const inp = document.getElementById(`blank-${id}-${idx}`);
         const fb = document.getElementById(`blank-fb-${id}-${idx}`);
         const userVal = normalizeVal(inp.value);
-        const accepted = [b.expected, ...(b.variants || [])].map(normalizeVal);
-        const isOk = accepted.includes(userVal);
+        const userCompact = normalizeCompact(inp.value);
+        const rawAccepted = [b.expected, ...(b.variants || [])];
+        const isOk = rawAccepted.some((v) => normalizeVal(v) === userVal || normalizeCompact(v) === userCompact);
         inp.classList.toggle("ok", isOk);
         inp.classList.toggle("err", !isOk);
         fb.classList.remove("hidden", "ok", "err");
         fb.classList.add(isOk ? "ok" : "err");
-        fb.textContent = isOk ? `✓ Correto! ${b.hint}` : `✗ Tente novamente. Dica: ${b.hint}`;
+        fb.innerHTML = isOk ? `✓ Correto! ${formatMath(b.hint)}` : `✗ Tente novamente. Dica: ${formatMath(b.hint)}`;
       });
       document.getElementById(`show-sol-${id}`).classList.remove("hidden");
     } else if (action === "show-solution") {
@@ -1060,7 +1101,7 @@ document.addEventListener("DOMContentLoaded", () => {
         inp.classList.add("ok");
         fb.classList.remove("hidden", "err");
         fb.classList.add("ok");
-        fb.textContent = `Solução: ${b.expected} · ${b.hint}`;
+        fb.innerHTML = `Solução: ${escapeHtml(b.expected)} · ${formatMath(b.hint)}`;
       });
     } else if (action === "start-exam") {
       state.exam = {
@@ -1103,7 +1144,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (action === "copy-errlog") {
       const missed = state.exam.records.filter((r) => !r.isCorrect);
       const md = `# ${errorNotebookTitle}\n\n` +
-        missed.map((r) => `- **${r.question.topic}:** ${r.question.errorRule}`).join("\n");
+        missed.map((r) => `- **${r.question.topic}:** ${htmlToPlainMath(r.question.errorRule)}`).join("\n");
       copyText(md);
       el.textContent = "Copiado em Markdown!";
       setTimeout(() => { el.textContent = "Copiar Caderno de Erros (Markdown)"; }, 1800);
