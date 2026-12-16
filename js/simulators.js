@@ -631,7 +631,7 @@
       renderArchMetrics(resBEl, mB);
 
       if (!mA || !mB) {
-        ironSummaryEl.innerHTML = `<p class="sim-metric-warn" style="margin:0;">Preencha todos os campos com valores superiores a zero para calcular o <em>Speedup</em> entre A e B.</p>`;
+        ironSummaryEl.innerHTML = `<p class="sim-metric-warn sim-mt-0">Preencha todos os campos com valores superiores a zero para calcular o <em>Speedup</em> entre A e B.</p>`;
         return;
       }
 
@@ -661,16 +661,34 @@
         <div class="sim-comp-bars" aria-label="Comparação visual do tempo de execução entre Arquitetura A e B">
           <div class="sim-comp-row">
             <span class="sim-comp-label">Arq. A</span>
-            <div class="sim-comp-track"><div class="sim-comp-fill sim-fill-blue" style="width:${pctA.toFixed(2)}%"></div></div>
+            <progress class="sim-comp-progress sim-prog-blue" max="100" value="${pctA.toFixed(2)}" aria-label="Arquitetura A: ${formatPtDec(mA.timeSec * 1000, 1)} ms"></progress>
             <span class="sim-comp-val">${formatPtDec(mA.timeSec * 1000, 1)} ms</span>
           </div>
           <div class="sim-comp-row">
             <span class="sim-comp-label">Arq. B</span>
-            <div class="sim-comp-track"><div class="sim-comp-fill sim-fill-emerald" style="width:${pctB.toFixed(2)}%"></div></div>
+            <progress class="sim-comp-progress sim-prog-emerald" max="100" value="${pctB.toFixed(2)}" aria-label="Arquitetura B: ${formatPtDec(mB.timeSec * 1000, 1)} ms"></progress>
             <span class="sim-comp-val">${formatPtDec(mB.timeSec * 1000, 1)} ms</span>
           </div>
         </div>
       `;
+    }
+
+    function buildStackedBarSvg(segments, ariaLabel) {
+      const w = 600;
+      const h = 30;
+      let cursor = 0;
+      let inner = `<rect x="0" y="0" width="${w}" height="${h}" rx="7" fill="#1e293b"/>`;
+      for (const seg of segments) {
+        if (seg.pct <= 0) continue;
+        const segW = (seg.pct / 100) * w;
+        const cx = cursor + segW / 2;
+        inner += `<rect x="${cursor.toFixed(2)}" y="0" width="${segW.toFixed(2)}" height="${h}" fill="${seg.fill}"/>`;
+        if (seg.label) {
+          inner += `<text x="${cx.toFixed(2)}" y="19" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="${seg.ink}">${escapeHtml(seg.label)}</text>`;
+        }
+        cursor += segW;
+      }
+      return `<svg class="sim-stacked-svg" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeHtml(ariaLabel)}">${inner}</svg>`;
     }
 
     function renderAmdahl() {
@@ -706,6 +724,23 @@
         </div>
       `;
 
+      const origBarSvg = buildStackedBarSvg(
+        [
+          { pct: seqPct, fill: "#f59e0b", ink: "#1c1302", label: seqPct >= 14 ? `${formatPtDec(seqPct, 0)}%` : "" },
+          { pct: fPct, fill: "#38bdf8", ink: "#082f49", label: fPct >= 14 ? `${formatPtDec(fPct, 0)}%` : "" }
+        ],
+        `Tempo original: ${formatPtDec(seqPct, 1)}% sequencial e ${formatPtDec(fPct, 1)}% melhorável`
+      );
+
+      const accelBarSvg = buildStackedBarSvg(
+        [
+          { pct: seqPct, fill: "#f59e0b", ink: "#1c1302", label: seqPct >= 14 ? `${formatPtDec(seqPct, 0)}%` : "" },
+          { pct: accelPct, fill: "#10b981", ink: "#06281e", label: accelPct >= 12 ? `${formatPtDec(accelPct, 1)}%` : "" },
+          { pct: savedPct > 0.1 ? savedPct : 0, fill: "#334155", ink: "#cbd5e1", label: savedPct >= 16 ? `−${formatPtDec(savedPct, 1)}%` : "" }
+        ],
+        `Novo tempo: ${formatPtDec(seqPct, 1)}% sequencial, ${formatPtDec(accelPct, 1)}% acelerada e ${formatPtDec(savedPct, 1)}% poupado`
+      );
+
       amdahlBarsEl.innerHTML = `
         <div class="sim-bars-title">Comparação do Tempo de Execução (Original vs. Acelerado)</div>
 
@@ -714,10 +749,7 @@
             <span>Tempo Original</span>
             <strong>100,0%</strong>
           </div>
-          <div class="sim-stacked-bar" role="img" aria-label="Tempo original: ${formatPtDec(seqPct, 1)}% sequencial e ${formatPtDec(fPct, 1)}% melhorável">
-            ${seqPct > 0 ? `<div class="sim-seg sim-seg-seq" style="width:${seqPct.toFixed(2)}%">${seqPct >= 14 ? `${formatPtDec(seqPct, 0)}%` : ""}</div>` : ""}
-            ${fPct > 0 ? `<div class="sim-seg sim-seg-orig-par" style="width:${fPct.toFixed(2)}%">${fPct >= 14 ? `${formatPtDec(fPct, 0)}%` : ""}</div>` : ""}
-          </div>
+          ${origBarSvg}
         </div>
 
         <div class="sim-bar-group">
@@ -725,11 +757,7 @@
             <span>Novo Tempo de Execução</span>
             <strong>${formatPtDec(newTimePct, 1)}%</strong>
           </div>
-          <div class="sim-stacked-bar" role="img" aria-label="Novo tempo: ${formatPtDec(seqPct, 1)}% sequencial, ${formatPtDec(accelPct, 1)}% acelerada e ${formatPtDec(savedPct, 1)}% poupado">
-            ${seqPct > 0 ? `<div class="sim-seg sim-seg-seq" style="width:${seqPct.toFixed(2)}%">${seqPct >= 14 ? `${formatPtDec(seqPct, 0)}%` : ""}</div>` : ""}
-            ${accelPct > 0 ? `<div class="sim-seg sim-seg-accel" style="width:${accelPct.toFixed(2)}%">${accelPct >= 12 ? `${formatPtDec(accelPct, 1)}%` : ""}</div>` : ""}
-            ${savedPct > 0.1 ? `<div class="sim-seg sim-seg-saved" style="width:${savedPct.toFixed(2)}%">${savedPct >= 16 ? `−${formatPtDec(savedPct, 1)}%` : ""}</div>` : ""}
-          </div>
+          ${accelBarSvg}
         </div>
 
         <div class="sim-legend">

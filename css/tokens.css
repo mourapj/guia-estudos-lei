@@ -1,0 +1,236 @@
+/* ==========================================================================
+   css/tokens.css
+   Sistema de Tokens Visuais — Portal de Apoio LEI (UAb)
+   Compatível com CSP estrita (style-src 'self')
+   ========================================================================== */
+
+:root {
+  /* Superfícies e fundos (Modo Claro — tom papel neutro anti-fadiga) */
+  --bg-page: #f5f7fa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eaeff5;
+  --bg-code: #f0f4f8;
+
+  /* Hierarquia tipográfica */
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Contornos e separadores */
+  --border-subtle: #d8e0ea;
+  --border-strong: #b8c4d4;
+
+  /* Cor de destaque por omissão (Portal Geral) */
+  --uc-accent: #1d4ed8;
+  --uc-accent-hover: #1e40af;
+  --uc-accent-soft: rgba(29, 78, 216, 0.09);
+  --uc-accent-rgb: 29, 78, 216;
+  --uc-accent-ink: #ffffff;
+
+  /* Estados semânticos (simuladores e progresso) */
+  --status-success: #15803d;
+  --status-warning: #b45309;
+  --status-info: #0369a1;
+
+  /* Famílias tipográficas */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, monospace;
+
+  /* Escala tipográfica e legibilidade */
+  --text-xs: 0.78rem;
+  --text-sm: 0.88rem;
+  --text-base: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.4rem;
+  --text-2xl: 1.85rem;
+  --measure-reading: 70ch;
+
+  /* Espaçamento e geometria */
+  --space-xs: 0.35rem;
+  --space-sm: 0.75rem;
+  --space-md: 1.25rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Sombra suave sem ruído visual */
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-card-hover: 0 6px 16px rgba(15, 23, 42, 0.08);
+
+  /* Transições funcionais curtas */
+  --transition-fast: 160ms ease;
+  --transition-base: 240ms ease;
+}
+
+/* Modo Escuro automático segundo preferência do sistema operativo (Linux Mint) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-page: #0e131b;
+    --bg-surface: #151c27;
+    --bg-subtle: #1d2635;
+    --bg-code: #111822;
+
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --border-subtle: #263142;
+    --border-strong: #37465e;
+
+    --uc-accent: #60a5fa;
+    --uc-accent-hover: #93c5fd;
+    --uc-accent-soft: rgba(96, 165, 250, 0.14);
+    --uc-accent-rgb: 96, 165, 250;
+    --uc-accent-ink: #0b1222;
+
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.25);
+    --shadow-card-hover: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* Suporte explícito para alternância manual de tema */
+[data-theme="dark"] {
+  --bg-page: #0e131b;
+  --bg-surface: #151c27;
+  --bg-subtle: #1d2635;
+  --bg-code: #111822;
+
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --border-subtle: #263142;
+  --border-strong: #37465e;
+
+  --uc-accent: #60a5fa;
+  --uc-accent-hover: #93c5fd;
+  --uc-accent-soft: rgba(96, 165, 250, 0.14);
+  --uc-accent-rgb: 96, 165, 250;
+  --uc-accent-ink: #0b1222;
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+   Identidade Cromática por Unidade Curricular (data-uc)
+   Funciona tanto no elemento raiz (<html data-uc="...">) como em cartões
+   ========================================================================== */
+
+[data-uc="sc"] {
+  --uc-accent: #c2410c;
+  --uc-accent-hover: #9a3412;
+  --uc-accent-soft: rgba(194, 65, 12, 0.10);
+  --uc-accent-rgb: 194, 65, 12;
+  --uc-accent-ink: #ffffff;
+}
+
+[data-uc="mf"] {
+  --uc-accent: #4338ca;
+  --uc-accent-hover: #3730a3;
+  --uc-accent-soft: rgba(67, 56, 202, 0.10);
+  --uc-accent-rgb: 67, 56, 202;
+  --uc-accent-ink: #ffffff;
+}
+
+[data-uc="epe"] {
+  --uc-accent: #047857;
+  --uc-accent-hover: #065f46;
+  --uc-accent-soft: rgba(4, 120, 87, 0.10);
+  --uc-accent-rgb: 4, 120, 87;
+  --uc-accent-ink: #ffffff;
+}
+
+[data-uc="so"] {
+  --uc-accent: #b91c1c;
+  --uc-accent-hover: #991b1b;
+  --uc-accent-soft: rgba(185, 28, 28, 0.10);
+  --uc-accent-rgb: 185, 28, 28;
+  --uc-accent-ink: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-uc="sc"],
+  :root:not([data-theme="light"]) [data-uc="sc"] {
+    --uc-accent: #fb923c;
+    --uc-accent-hover: #fdba74;
+    --uc-accent-soft: rgba(251, 146, 60, 0.14);
+    --uc-accent-rgb: 251, 146, 60;
+    --uc-accent-ink: #1c1302;
+  }
+
+  :root:not([data-theme="light"])[data-uc="mf"],
+  :root:not([data-theme="light"]) [data-uc="mf"] {
+    --uc-accent: #818cf8;
+    --uc-accent-hover: #a5b4fc;
+    --uc-accent-soft: rgba(129, 140, 248, 0.14);
+    --uc-accent-rgb: 129, 140, 248;
+    --uc-accent-ink: #0f172a;
+  }
+
+  :root:not([data-theme="light"])[data-uc="epe"],
+  :root:not([data-theme="light"]) [data-uc="epe"] {
+    --uc-accent: #34d399;
+    --uc-accent-hover: #6ee7b7;
+    --uc-accent-soft: rgba(52, 211, 153, 0.14);
+    --uc-accent-rgb: 52, 211, 153;
+    --uc-accent-ink: #06281e;
+  }
+
+  :root:not([data-theme="light"])[data-uc="so"],
+  :root:not([data-theme="light"]) [data-uc="so"] {
+    --uc-accent: #f87171;
+    --uc-accent-hover: #fca5a5;
+    --uc-accent-soft: rgba(248, 113, 113, 0.14);
+    --uc-accent-rgb: 248, 113, 113;
+    --uc-accent-ink: #2b0707;
+  }
+}
+
+[data-theme="dark"][data-uc="sc"],
+[data-theme="dark"] [data-uc="sc"] {
+  --uc-accent: #fb923c;
+  --uc-accent-hover: #fdba74;
+  --uc-accent-soft: rgba(251, 146, 60, 0.14);
+  --uc-accent-rgb: 251, 146, 60;
+  --uc-accent-ink: #1c1302;
+}
+
+[data-theme="dark"][data-uc="mf"],
+[data-theme="dark"] [data-uc="mf"] {
+  --uc-accent: #818cf8;
+  --uc-accent-hover: #a5b4fc;
+  --uc-accent-soft: rgba(129, 140, 248, 0.14);
+  --uc-accent-rgb: 129, 140, 248;
+  --uc-accent-ink: #0f172a;
+}
+
+[data-theme="dark"][data-uc="epe"],
+[data-theme="dark"] [data-uc="epe"] {
+  --uc-accent: #34d399;
+  --uc-accent-hover: #6ee7b7;
+  --uc-accent-soft: rgba(52, 211, 153, 0.14);
+  --uc-accent-rgb: 52, 211, 153;
+  --uc-accent-ink: #06281e;
+}
+
+[data-theme="dark"][data-uc="so"],
+[data-theme="dark"] [data-uc="so"] {
+  --uc-accent: #f87171;
+  --uc-accent-hover: #fca5a5;
+  --uc-accent-soft: rgba(248, 113, 113, 0.14);
+  --uc-accent-rgb: 248, 113, 113;
+  --uc-accent-ink: #2b0707;
+}
+
+/* Respeito rigoroso pela acessibilidade de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

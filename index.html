@@ -1,15 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-PT" dir="ltr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>Portal de Apoio ao Estudo · LEI</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Guia de Estudos — Licenciatura em Engenharia Informática (UAb)</title>
   <script src="js/theme-init.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/simulators.js" defer></script>
   <script src="js/engine.js" defer></script>
@@ -25,7 +24,7 @@
       <defs>
         <pattern id="portal-circuit-grid" width="80" height="80" patternUnits="userSpaceOnUse">
           <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#94A3B8" stroke-width="0.8"/>
-          <circle cx="0" cy="0" r="2.5" fill="#10B981"/>
+          <circle cx="0" cy="0" r="2.5" fill="var(--uc-accent, #1d4ed8)"/>
         </pattern>
       </defs>
       <rect width="1200" height="800" fill="url(#portal-circuit-grid)"/>
@@ -41,7 +40,7 @@
       <defs>
         <pattern id="circuit-grid" width="80" height="80" patternUnits="userSpaceOnUse">
           <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#94A3B8" stroke-width="0.8"/>
-          <circle cx="0" cy="0" r="2.5" fill="var(--uc-accent, #10B981)"/>
+          <circle cx="0" cy="0" r="2.5" fill="var(--uc-accent, #1d4ed8)"/>
         </pattern>
       </defs>
       <rect width="1200" height="800" fill="url(#circuit-grid)"/>

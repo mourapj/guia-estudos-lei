@@ -7,7 +7,7 @@
       "tag": "UC 21174 · LEI · 1.º Semestre",
       "title": "Sistemas Computacionais",
       "status": "active",
-      "accent": "#10B981",
+      "accent": "#c2410c",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"7\" y=\"7\" width=\"10\" height=\"10\" rx=\"2\"/><rect x=\"10\" y=\"10\" width=\"4\" height=\"4\" rx=\"0.5\"/><path d=\"M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4\"/></svg>",
       "dataFile": "data/sc.json",
       "summary": "Arquitetura, métricas de desempenho, máquinas de estados, concorrência e ética."
@@ -17,7 +17,7 @@
       "tag": "UC 21082 · LEI · 2.º Semestre",
       "title": "Matemática Finita",
       "status": "active",
-      "accent": "#8B5CF6",
+      "accent": "#4338ca",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 5H7l6 7-6 7h11\"/></svg>",
       "dataFile": "data/mf.json",
       "summary": "Lógica proposicional e de predicados, teoria de conjuntos, relações, grafos e combinatória."
@@ -27,7 +27,7 @@
       "tag": "UC 21037 · LEI · 2.º Semestre",
       "title": "Elementos de Probabilidades e Estatística",
       "status": "active",
-      "accent": "#F59E0B",
+      "accent": "#047857",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 19h18\"/><path d=\"M4 18c3 0 4.2-11 8-11s5 11 8 11\"/></svg>",
       "dataFile": "data/epe.json",
       "summary": "Variáveis aleatórias, distribuições discretas e contínuas e inferência estatística."
@@ -37,7 +37,7 @@
       "tag": "UC 21111 · LEI · 2.º Semestre",
       "title": "Sistemas Operativos",
       "status": "active",
-      "accent": "#38BDF8",
+      "accent": "#b91c1c",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4 3 9l9 5 9-5-9-5Z\"/><path d=\"m3 14 9 5 9-5\"/></svg>",
       "dataFile": "data/so.json",
       "summary": "Gestão de processos, escalonamento, memória virtual, sistemas de ficheiros e sincronização."

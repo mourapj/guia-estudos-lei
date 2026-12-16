@@ -9,7 +9,8 @@
 const DISCLAIMER_TEXT =
   "Ferramenta independente de apoio ao estudo desenvolvida por Paulo Moura · Sem afiliação oficial com a Universidade Aberta.";
 
-const DEFAULT_ACCENT = "#10B981";
+const DEFAULT_ACCENT = "#1d4ed8";
+const TOKEN_DEFINED_UCS = new Set(["sc", "mf", "epe", "so"]);
 const THEME_STORAGE_KEY = "uab_theme";
 
 const SUN_ICON_SVG =
@@ -270,7 +271,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const readingProgressFill = document.getElementById("reading-progress-fill");
 
   let lastEthicsTrigger = null;
-  let currentTheme = "dark";
+  let currentTheme = "light";
   let readingRafPending = false;
 
   function applyUcAccent(accentHex) {
@@ -287,6 +288,29 @@ document.addEventListener("DOMContentLoaded", () => {
     rootStyle.setProperty("--uc-accent-dark", darkenHex(hex, 0.72));
   }
 
+  function applyUcIdentity(ucId, fallbackAccent = null) {
+    const root = document.documentElement;
+    if (!root) return;
+    if (root.style && typeof root.style.removeProperty === "function") {
+      ["--uc-accent", "--uc-accent-rgb", "--uc-accent-ink", "--uc-accent-light", "--uc-accent-dark"].forEach((prop) => {
+        root.style.removeProperty(prop);
+      });
+    }
+    const cleanUc = String(ucId || "").trim().toLowerCase();
+    if (cleanUc && /^[a-z0-9_-]+$/.test(cleanUc)) {
+      root.setAttribute("data-uc", cleanUc);
+      if (!TOKEN_DEFINED_UCS.has(cleanUc) && fallbackAccent) {
+        applyUcAccent(fallbackAccent);
+      }
+    } else {
+      root.removeAttribute("data-uc");
+    }
+  }
+
+  function getSystemTheme() {
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
   function syncThemeButtons() {
     const isLight = currentTheme === "light";
     const icon = isLight ? MOON_ICON_SVG : SUN_ICON_SVG;
@@ -295,20 +319,25 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.innerHTML = icon;
       btn.setAttribute("aria-label", label);
       btn.setAttribute("title", label);
-      btn.setAttribute("aria-pressed", String(isLight));
+      btn.setAttribute("aria-pressed", String(!isLight));
     });
   }
 
   function applyTheme(theme, persist = false) {
-    currentTheme = theme === "light" ? "light" : "dark";
-    if (document.documentElement && typeof document.documentElement.setAttribute === "function") {
-      document.documentElement.setAttribute("data-theme", currentTheme);
-    }
+    currentTheme = theme === "dark" ? "dark" : "light";
     if (persist) {
+      if (document.documentElement && typeof document.documentElement.setAttribute === "function") {
+        document.documentElement.setAttribute("data-theme", currentTheme);
+      }
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
       } catch (_) {
         // Ignora falhas de armazenamento
+      }
+    } else if (document.documentElement && typeof document.documentElement.removeAttribute === "function") {
+      const savedAttr = document.documentElement.getAttribute("data-theme");
+      if (savedAttr !== "light" && savedAttr !== "dark") {
+        document.documentElement.removeAttribute("data-theme");
       }
     }
     syncThemeButtons();
@@ -319,7 +348,27 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       saved = window.localStorage.getItem(THEME_STORAGE_KEY);
     } catch (_) {}
-    applyTheme(saved === "light" ? "light" : "dark", false);
+    if (saved === "light" || saved === "dark") {
+      applyTheme(saved, true);
+    } else {
+      applyTheme(getSystemTheme(), false);
+    }
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const onSystemThemeChange = (ev) => {
+        let persisted = null;
+        try {
+          persisted = window.localStorage.getItem(THEME_STORAGE_KEY);
+        } catch (_) {}
+        if (persisted !== "light" && persisted !== "dark") {
+          currentTheme = ev.matches ? "dark" : "light";
+          syncThemeButtons();
+        }
+      };
+      if (typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", onSystemThemeChange);
+      }
+    }
   }
 
   function updateReadingProgress() {
@@ -462,7 +511,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderPortalError(detail) {
     portalContainer.innerHTML = `
-      <div class="cover-card" style="margin:0 auto;">
+      <div class="cover-card cover-card-centered">
         <span class="pill-badge pill-error">Erro ao carregar catálogo</span>
         <h1 class="cover-title">Não foi possível abrir o Portal Multi-UC</h1>
         <p class="cover-subtitle">${escapeHtml(detail)}</p>
@@ -534,11 +583,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const cardsHtml = courses.map((uc) => {
       const isActive = uc.status === "active";
-      const accent = /^#[0-9a-f]{6}$/i.test(String(uc.accent || "").trim()) ? uc.accent.trim() : DEFAULT_ACCENT;
-      const accentRgb = hexToRgb(accent).str;
-      const accentLight = lightenHex(accent, 0.42);
-      const accentDark = darkenHex(accent, 0.72);
-      const cardStyle = `--card-accent:${accent}; --card-accent-rgb:${accentRgb}; --card-accent-light:${accentLight}; --card-accent-dark:${accentDark};`;
       const iconHtml = uc.icon ? `<span class="uc-icon-badge" aria-hidden="true">${uc.icon}</span>` : "";
 
       if (isActive) {
@@ -553,7 +597,7 @@ document.addEventListener("DOMContentLoaded", () => {
           : "Pronto a iniciar";
 
         return `
-          <button type="button" class="uc-card is-active" style="${cardStyle}" data-action="open-uc" data-uc="${escapeHtml(uc.id)}">
+          <button type="button" class="uc-card is-active" data-action="open-uc" data-uc="${escapeHtml(uc.id)}">
             <span class="uc-card-top">
               <span class="uc-card-head-left">
                 ${iconHtml}
@@ -568,16 +612,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 <span>${escapeHtml(sectionsText)}</span>
                 <span class="uc-progress-pct">${progress.pct}%</span>
               </span>
-              <span class="progress-track" aria-hidden="true">
-                <span class="progress-fill" style="width:${progress.pct}%"></span>
-              </span>
+              <progress class="uc-progress" value="${progress.pct}" max="100" aria-label="Progresso em ${escapeHtml(uc.title)}: ${progress.pct}%"></progress>
             </span>
             <span class="uc-card-cta">${ctaLabel}</span>
           </button>`;
       }
 
       return `
-        <article class="uc-card is-soon" style="${cardStyle}" aria-disabled="true">
+        <article class="uc-card is-soon" data-uc="${escapeHtml(uc.id)}" aria-disabled="true">
           <div class="uc-card-top">
             <div class="uc-card-head-left">
               ${iconHtml}
@@ -619,10 +661,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function openPortal(token) {
     activeCourse = null;
-    applyUcAccent(DEFAULT_ACCENT);
+    applyUcIdentity(null);
     showScreen("portal");
     if (!catalogData) {
-      portalContainer.innerHTML = `<p class="cover-subtitle" style="text-align:center;">A carregar catálogo de unidades curriculares…</p>`;
+      portalContainer.innerHTML = `<p class="cover-subtitle u-text-center">A carregar catálogo de unidades curriculares…</p>`;
     }
 
     try {
@@ -654,7 +696,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     showScreen("cover");
     if (!courseCache.has(ucId)) {
-      coverCard.innerHTML = `<p class="cover-subtitle" style="margin:0;">A carregar conteúdos do curso…</p>`;
+      coverCard.innerHTML = `<p class="cover-subtitle u-m-0">A carregar conteúdos do curso…</p>`;
     }
 
     let catalogEntry = null;
@@ -667,11 +709,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (token !== currentRouteToken) return;
 
-    if (catalogEntry && catalogEntry.accent) {
-      applyUcAccent(catalogEntry.accent);
-    } else {
-      applyUcAccent(DEFAULT_ACCENT);
-    }
+    applyUcIdentity(ucId, catalogEntry ? catalogEntry.accent : null);
 
     if (catalogEntry && catalogEntry.status === "coming-soon") {
       activeCourse = null;
@@ -918,7 +956,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const dictHtml = mod.dictionary.map((d, idx) => `
       <div class="acc-item">
         <button type="button" class="acc-trigger" aria-expanded="false" data-action="toggle-acc" data-acc="${idx}">
-          <span>${formatMath(d.term)} <small style="color:var(--text-muted); font-weight:400;">(${escapeHtml(d.read)})</small></span>
+          <span>${formatMath(d.term)} <small class="acc-read">(${escapeHtml(d.read)})</small></span>
           <span aria-hidden="true">+</span>
         </button>
         <div class="acc-body hidden" id="acc-body-${idx}">${formatMath(d.def)}</div>
@@ -942,15 +980,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const labHtml = mod.lab.map((l, idx) => `
       <div class="lab-card">
-        <p style="margin:0 0 0.5rem;"><strong>Cenário ${idx + 1}:</strong> ${formatMath(l.q)}</p>
+        <p class="lab-q"><strong>Cenário ${idx + 1}:</strong> ${formatMath(l.q)}</p>
         <div id="lab-ans-${id}-${idx}" class="lab-answer hidden">${formatMath(l.a)}</div>
         <button type="button" class="btn btn-secondary btn-sm" data-action="toggle-lab" data-target="lab-ans-${id}-${idx}">Revelar resposta</button>
       </div>`).join("");
 
     const trapsHtml = mod.traps.map((t) => `
       <div class="trap-card">
-        <p style="margin:0 0 0.4rem;"><strong>Armadilha:</strong> ${formatMath(t.trap)}</p>
-        ${t.fix ? `<p style="margin:0; color:var(--text-sec);"><strong>Correção:</strong> ${formatMath(t.fix)}</p>` : ""}
+        <p class="trap-title"><strong>Armadilha:</strong> ${formatMath(t.trap)}</p>
+        ${t.fix ? `<p class="trap-fix"><strong>Correção:</strong> ${formatMath(t.fix)}</p>` : ""}
         <div class="trap-rule">Regra de Ouro: ${formatMath(t.rule)}</div>
       </div>`).join("");
 
@@ -958,7 +996,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const videoHtml = hasValidVideo ? `
       <h2 class="section-heading"><span class="sec-badge">▶</span> Vídeo de Apoio</h2>
       <div class="card">
-        <p style="margin:0; color:var(--text-sec);">${formatMath(mod.video.intro)}</p>
+        <p class="card-prose-flush">${formatMath(mod.video.intro)}</p>
         <div class="video-wrapper">
           <iframe
             src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(mod.video.id)}?rel=0"
@@ -1001,7 +1039,7 @@ document.addEventListener("DOMContentLoaded", () => {
       </section>
 
       <h2 class="section-heading"><span class="sec-badge">01</span> Intuição e Enquadramento</h2>
-      <div class="card"><p style="margin:0; color:var(--text-sec);">${formatMath(mod.hook)}</p></div>
+      <div class="card"><p class="card-prose-flush">${formatMath(mod.hook)}</p></div>
 
       ${videoHtml}
 
@@ -1025,7 +1063,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <span class="sanity-icon" aria-hidden="true">✓</span>
           <div>
             <strong>Verificação Rápida (10 segundos)</strong>
-            <p style="margin:0.25rem 0 0;">${formatMath(mod.sanityCheck)}</p>
+            <p class="sanity-copy">${formatMath(mod.sanityCheck)}</p>
           </div>
         </div>
       </div>
@@ -1049,7 +1087,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <h3 class="degrau-title">Preencha os pontos de verificação</h3>
           </div>
         </div>
-        <p style="margin:0 0 0.9rem; color:var(--text-sec);">${formatMath(mod.blanks.intro)}</p>
+        <p class="blanks-intro">${formatMath(mod.blanks.intro)}</p>
         ${blanksHtml}
         <div class="blank-actions">
           <button type="button" class="btn btn-primary btn-sm" data-action="check-blanks" data-id="${id}">Verificar respostas</button>
@@ -1105,9 +1143,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const missing = data.modules.filter((m) => !state.visited.has(m.id));
       mainContent.innerHTML = `
         <div class="exam-card">
-          <h1 style="margin-top:0;">Simulado Final Bloqueado 🔒</h1>
-          <p style="color:var(--text-sec);">Para desbloquear o Simulado WISEflow de ${totalExamQuestions} questões, conclua primeiro a visita aos módulos em falta:</p>
-          <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1rem;">
+          <h1 class="exam-title">Simulado Final Bloqueado 🔒</h1>
+          <p class="exam-desc">Para desbloquear o Simulado WISEflow de ${totalExamQuestions} questões, conclua primeiro a visita aos módulos em falta:</p>
+          <div class="exam-btn-row">
             ${missing.map((m) => `<button type="button" class="btn btn-secondary btn-sm" data-action="go-module" data-id="${m.id}">Módulo ${m.id}: ${escapeHtml(m.sidebarTitle)}</button>`).join("")}
           </div>
         </div>`;
@@ -1119,9 +1157,9 @@ document.addEventListener("DOMContentLoaded", () => {
       mainContent.innerHTML = `
         <div class="exam-card">
           <span class="pill-badge">Avaliação Sumativa · Formato WISEflow</span>
-          <h1 style="margin:0 0 0.6rem;">Simulado Final (${totalExamQuestions} Questões)</h1>
-          <p style="color:var(--text-sec);">Teste o seu domínio transversal dos ${data.modules.length} módulos de ${escapeHtml(sidebarTitleText)} (${escapeHtml(sidebarSubtitleText)}). Cada questão apresenta feedback imediato e explicação detalhada.</p>
-          <p style="color:var(--accent-text); font-weight:600;">Critério de aprovação: mínimo de ${passScore} em ${totalExamQuestions} respostas corretas (${passPct}%).</p>
+          <h1 class="exam-title exam-title-tight">Simulado Final (${totalExamQuestions} Questões)</h1>
+          <p class="exam-desc">Teste o seu domínio transversal dos ${data.modules.length} módulos de ${escapeHtml(sidebarTitleText)} (${escapeHtml(sidebarSubtitleText)}). Cada questão apresenta feedback imediato e explicação detalhada.</p>
+          <p class="exam-pass-note">Critério de aprovação: mínimo de ${passScore} em ${totalExamQuestions} respostas corretas (${passPct}%).</p>
           <button type="button" class="btn btn-primary" data-action="start-exam">Iniciar Simulado →</button>
         </div>`;
     } else if (state.exam.phase === "question") {
@@ -1133,7 +1171,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <strong>Questão ${state.exam.index + 1} de ${state.exam.questions.length}</strong>
             <span class="exam-topic-pill">${escapeHtml(q.topic)}</span>
           </div>
-          <p style="font-size:1.08rem; margin:0 0 1.2rem;">${formatMath(q.question)}</p>
+          <p class="exam-question-text">${formatMath(q.question)}</p>
           <div id="exam-options">
             ${q.shuffledOptions.map((opt, idx) => `
               <button type="button" class="exam-option-btn" data-action="answer-exam" data-opt="${idx}">
@@ -1142,7 +1180,7 @@ document.addEventListener("DOMContentLoaded", () => {
               </button>`).join("")}
           </div>
           <div id="exam-fb-slot"></div>
-          <div id="exam-next-slot" class="hidden" style="margin-top:1rem;">
+          <div id="exam-next-slot" class="exam-next-slot hidden">
             <button type="button" class="btn btn-primary" data-action="next-exam">
               ${state.exam.index + 1 < state.exam.questions.length ? "Questão Seguinte →" : "Ver Resultados e Caderno de Erros →"}
             </button>
@@ -1161,51 +1199,51 @@ document.addEventListener("DOMContentLoaded", () => {
       const missedModules = [...new Set(missed.map((r) => r.question.moduleId))];
 
       const errLogHtml = missed.length === 0
-        ? `<p style="color:var(--accent-text); margin:0;">Excelente! Não registou erros nesta sessão.</p>`
-        : `<ul style="margin:0.5rem 0 1rem; padding-left:1.2rem; color:var(--text-sec);">
-            ${missed.map((r) => `<li style="margin-bottom:0.45rem;"><strong>${escapeHtml(r.question.topic)}:</strong> ${formatMath(r.question.errorRule)}</li>`).join("")}
+        ? `<p class="errlog-ok">Excelente! Não registou erros nesta sessão.</p>`
+        : `<ul class="errlog-list">
+            ${missed.map((r) => `<li><strong>${escapeHtml(r.question.topic)}:</strong> ${formatMath(r.question.errorRule)}</li>`).join("")}
            </ul>
            <button type="button" class="btn btn-secondary btn-sm" id="copy-errlog-btn" data-action="copy-errlog">Copiar Caderno de Erros (Markdown)</button>`;
 
       const reviewHtml = state.exam.records.map((r, i) => `
         <div class="review-item ${r.isCorrect ? "ok" : "err"}">
-          <div style="font-weight:700; margin-bottom:0.35rem; color:${r.isCorrect ? "var(--accent-text)" : "var(--red-text)"};">
+          <div class="review-head ${r.isCorrect ? "ok" : "err"}">
             Questão ${i + 1} (${r.isCorrect ? "Correta" : "Incorreta"}) · ${escapeHtml(r.question.topic)}
           </div>
-          <p style="margin:0 0 0.4rem;">${formatMath(r.question.question)}</p>
-          <p style="margin:0 0 0.35rem; color:var(--text-sec);"><strong>Sua resposta:</strong> ${formatMath(r.chosen)} ${r.isCorrect ? "" : `<br><strong>Resposta correta:</strong> ${formatMath(r.question.correct)}`}</p>
-          <p style="margin:0; color:var(--text-muted); font-size:0.92rem;">${formatMath(r.question.explanation)}</p>
+          <p class="review-q">${formatMath(r.question.question)}</p>
+          <p class="review-ans"><strong>Sua resposta:</strong> ${formatMath(r.chosen)} ${r.isCorrect ? "" : `<br><strong>Resposta correta:</strong> ${formatMath(r.question.correct)}`}</p>
+          <p class="review-exp">${formatMath(r.question.explanation)}</p>
         </div>`).join("");
 
       mainContent.innerHTML = `
-        <div class="exam-card" style="margin-bottom:1.25rem;">
+        <div class="exam-card exam-card-mb">
           <span class="pill-badge ${passed ? "" : "pill-error"}">
             ${passed ? "Aprovado no Simulado!" : `Ainda não atingiu ${passPct}%`}
           </span>
-          <h1 style="margin:0 0 0.4rem;">Pontuação Final: ${score}/${total} (${pct}%)</h1>
-          <p style="color:var(--text-sec); margin:0 0 1.2rem;">
+          <h1 class="exam-title exam-title-score">Pontuação Final: ${score}/${total} (${pct}%)</h1>
+          <p class="exam-desc exam-desc-score">
             ${passed
               ? `Parabéns! Completou os ${data.modules.length} módulos e atingiu o patamar de aprovação exigido (${escapeHtml(sidebarSubtitleText)}).`
               : "Reveja os módulos onde registou falhas e repita o simulado com questões e opções baralhadas."}
           </p>
           ${!passed && missedModules.length ? `
-            <div style="margin-bottom:1rem;">
-              <strong style="display:block; margin-bottom:0.45rem;">Rever módulos recomendados:</strong>
-              <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+            <div class="exam-review-group">
+              <strong class="exam-review-label">Rever módulos recomendados:</strong>
+              <div class="exam-review-btns">
                 ${missedModules.map((mid) => {
                   const m = data.modules.find((x) => x.id === mid);
                   return m ? `<button type="button" class="btn btn-secondary btn-sm" data-action="go-module" data-id="${mid}">Módulo ${mid}: ${escapeHtml(m.sidebarTitle)}</button>` : "";
                 }).join("")}
               </div>
             </div>` : ""}
-          <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
+          <div class="exam-actions-row">
             <button type="button" class="btn btn-primary" data-action="start-exam">Repetir Simulado</button>
             ${passed ? `<button type="button" class="btn btn-secondary" data-action="reset-course">Reiniciar Curso</button>` : ""}
           </div>
         </div>
 
-        <div class="card" style="border-left:4px solid var(--amber);">
-          <h2 style="margin:0 0 0.6rem; font-size:1.1rem; color:var(--amber-text);">Caderno de Erros desta Sessão</h2>
+        <div class="card errlog-card">
+          <h2 class="errlog-title">Caderno de Erros desta Sessão</h2>
           ${errLogHtml}
         </div>
 
@@ -1436,8 +1474,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       document.getElementById("exam-fb-slot").innerHTML = `
         <div class="exam-fb ${isCorrect ? "correct" : "wrong"}">
-          <strong style="display:block; margin-bottom:0.35rem;">${isCorrect ? "Resposta correta!" : "Resposta incorreta."}</strong>
-          <p style="margin:0;">${formatMath(q.explanation)}</p>
+          <strong class="exam-fb-title">${isCorrect ? "Resposta correta!" : "Resposta incorreta."}</strong>
+          <p class="exam-fb-body">${formatMath(q.explanation)}</p>
         </div>`;
       document.getElementById("exam-next-slot").classList.remove("hidden");
     } else if (action === "next-exam") {
