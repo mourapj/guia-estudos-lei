@@ -877,6 +877,7 @@
       "id": 6,
       "sidebarTitle": "P3: Árvore de Modelos",
       "fullTitle": "Ponte 3: Árvore de Decisão de 15 Segundos e Mapa de Parametrizações",
+      "simulator": "prob-distributions",
       "hook": "Numa prova cronometrada como o FLOWmulti, a maioria das perdas de pontuação não nasce de erros aritméticos, mas de escolher o modelo probabilístico errado nos primeiros 15 segundos ou de interpretar mal um parâmetro (como usar a variância σ² no lugar do desvio padrão σ ao estandardizar uma Normal). Em sistemas informáticos reais, distinguir contagens de falhas em lotes finitos, chegadas de pedidos por segundo e tempos de latência exige uma triagem estruturada. Este tópico ponte estabelece uma árvore de decisão operacional que liga os fenómenos aleatórios às respetivas distribuições dos Módulos 4 e 5 e mapeia os conflitos de parametrização mais perigosos da literatura estatística.",
       "objectives": [
         "Classificar qualquer enunciado dos Módulos 4 e 5 no modelo discreto ou contínuo exato em menos de 15 segundos através de critérios estruturais de suporte, reposição e escala.",

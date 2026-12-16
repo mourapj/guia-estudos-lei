@@ -129,7 +129,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
   background: var(--math-inline-bg);
   padding: 0.08em 0.32em;
   border-radius: 5px;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .math-display {
@@ -966,7 +967,20 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
 }
 
 .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.main-content { max-width: 980px; width: 100%; margin: 0 auto; padding: 2rem 1.75rem 3.5rem; }
+.main-content { max-width: 980px; width: 100%; min-width: 0; margin: 0 auto; padding: 2rem 1.75rem 3.5rem; }
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+:not(pre) > code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.88em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 
 /* Banner do Módulo */
 .module-banner {
@@ -990,6 +1004,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
   border-radius: var(--radius);
   padding: 1.35rem 1.5rem;
   margin-bottom: 1.35rem;
+  min-width: 0;
+  max-width: 100%;
   transition: border-color 0.18s ease, box-shadow 0.2s ease;
 }
 
@@ -1036,9 +1052,17 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
 
 .tab-btn:hover { border-color: rgba(var(--uc-accent-rgb), 0.45); color: var(--text); }
 .tab-btn[aria-selected="true"] { background: var(--uc-accent); color: var(--uc-accent-ink); border-color: var(--uc-accent); }
-.concept-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 1.35rem; align-items: start; }
+.concept-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.concept-grid > * { min-width: 0; width: 100%; }
+.concept-prose { min-width: 0; width: 100%; }
 .concept-prose h3 { margin: 0 0 0.65rem; font-size: 1.1rem; color: var(--text); }
 .concept-prose p { margin: 0 0 0.85rem; color: var(--text-sec); }
+.concept-prose p:last-child { margin-bottom: 0; }
 
 /* Visual / Diagrama SVG e Código */
 .visual-box {
@@ -1046,16 +1070,21 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0.85rem;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
 }
 
-.svg-frame { cursor: zoom-in; }
-.svg-frame svg { width: 100%; height: auto; display: block; border-radius: 6px; }
-.zoom-hint { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-muted); }
+.svg-frame { cursor: zoom-in; max-width: 100%; overflow-x: auto; }
+.svg-frame svg { width: 100%; max-width: 720px; height: auto; display: block; margin: 0 auto; border-radius: 6px; }
+.zoom-hint { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-muted); }
 
 .code-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
   padding-bottom: 0.55rem;
   margin-bottom: 0.6rem;
   border-bottom: 1px solid var(--border);
@@ -1065,6 +1094,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
 
 .code-pre {
   margin: 0;
+  max-width: 100%;
   overflow-x: auto;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 0.84rem;
@@ -1072,8 +1102,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
   color: #E2E8F0;
 }
 
-.code-line { display: flex; gap: 0.9rem; }
-.line-num { user-select: none; color: #64748B; min-width: 1.5rem; text-align: right; }
+.code-line { display: flex; gap: 0.9rem; min-width: max-content; }
+.line-num { user-select: none; color: #64748B; min-width: 1.5rem; text-align: right; flex-shrink: 0; }
 
 /* Acordeão Dicionário */
 .acc-item {
@@ -1102,10 +1132,11 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
 }
 
 .acc-trigger:hover { background: var(--surface-subtle); }
-.acc-body { padding: 0 1.1rem 0.95rem; color: var(--text-sec); border-top: 1px solid var(--border); padding-top: 0.75rem; }
+.acc-trigger > span:first-child { min-width: 0; overflow-wrap: break-word; }
+.acc-body { padding: 0 1.1rem 0.95rem; color: var(--text-sec); border-top: 1px solid var(--border); padding-top: 0.75rem; min-width: 0; }
 
 /* Protocolo Stepper */
-.stepper { display: flex; flex-direction: column; gap: 0.65rem; }
+.stepper { display: flex; flex-direction: column; gap: 0.65rem; min-width: 0; }
 
 .step-row {
   display: flex;
@@ -1115,6 +1146,15 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0.9rem 1.1rem;
+  min-width: 0;
+}
+
+.step-row > div,
+.sanity-card > div,
+.blank-row > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .step-num {
@@ -2113,6 +2153,204 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
   border-radius: 3px;
 }
 
+/* Simulador de Escalonamento de CPU ("cpu-scheduler") */
+.sim-sched-quantum {
+  min-width: 200px;
+}
+
+.sim-sched-q-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sim-sched-editor-card,
+.sim-sched-metrics-card {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.95rem 1.05rem;
+  margin-bottom: 1rem;
+}
+
+.sim-sched-metrics-card {
+  margin-bottom: 0;
+}
+
+.sim-table-head-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  margin-bottom: 0.7rem;
+}
+
+.sim-table-wrap {
+  overflow-x: auto;
+}
+
+.sim-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.sim-table th,
+.sim-table td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.sim-table thead th {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sim-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.sim-metrics-table tfoot th,
+.sim-metrics-table tfoot td {
+  border-top: 1.5px solid var(--border);
+  border-bottom: none;
+  padding-top: 0.68rem;
+  color: var(--text);
+  background: rgba(var(--uc-accent-rgb), 0.08);
+}
+
+.sim-col-action {
+  width: 58px;
+  text-align: center;
+}
+
+.sim-proc-id-cell,
+.sim-proc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sim-input-table {
+  padding: 0.36rem 0.55rem;
+  font-size: 0.88rem;
+  min-width: 72px;
+  max-width: 130px;
+}
+
+.sim-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-sec);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.sim-icon-btn:hover:not(:disabled) {
+  background: var(--red-bg);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #FCA5A5;
+}
+
+.sim-icon-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.sim-gantt-card {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.sim-gantt-svg,
+.sim-prob-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-bottom: 0.65rem;
+}
+
+.sim-kpi-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sim-prob-z-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.7rem;
+}
+
+.sim-prob-z-item {
+  background: var(--bg-code);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.86rem;
+  color: var(--text-sec);
+}
+
+.sim-prob-z-item strong {
+  color: var(--text);
+}
+
+.sim-proc-color-0 { background: #38BDF8; }
+.sim-proc-color-1 { background: #10B981; }
+.sim-proc-color-2 { background: #F59E0B; }
+.sim-proc-color-3 { background: #A78BFA; }
+.sim-proc-color-4 { background: #FB7185; }
+.sim-proc-color-5 { background: #2DD4BF; }
+.sim-proc-color-idle {
+  background: #1E293B;
+  border: 1px dashed #64748B;
+}
+
+.sim-host,
+.sim-shell,
+.degrau-card,
+.trap-card,
+.lab-card,
+.exam-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sim-bases-grid > *,
+.sim-arch-grid > *,
+.sim-sliders-grid > *,
+.sim-kpi-grid > *,
+.sim-prob-z-grid > *,
+.sim-controls-bar > *,
+.sim-sched-editor-card,
+.sim-sched-metrics-card,
+.sim-gantt-card,
+.sim-table-wrap,
+.exam-option-btn > span:last-child {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* Simuladores — Adaptação para Modo Claro e --uc-accent */
 .sec-badge-sim {
   background: rgba(var(--uc-accent-rgb), 0.14);
@@ -2137,6 +2375,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
 [data-theme="light"] .sim-slider-card,
 [data-theme="light"] .sim-kpi-card,
 [data-theme="light"] .sim-chip,
+[data-theme="light"] .sim-sched-editor-card,
+[data-theme="light"] .sim-sched-metrics-card,
 [data-theme="light"] .sim-tab-btn:not([aria-selected="true"]) {
   background: var(--surface-subtle);
 }
@@ -2145,6 +2385,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
 [data-theme="light"] .sim-bitstrip-wrap,
 [data-theme="light"] .sim-bars-card,
 [data-theme="light"] .sim-summary-box,
+[data-theme="light"] .sim-gantt-card,
+[data-theme="light"] .sim-prob-z-item,
 [data-theme="light"] .sim-c2-steps li {
   background: var(--math-bg);
 }
@@ -2234,6 +2476,8 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible, a:focus-vis
   .sim-bases-grid,
   .sim-arch-grid,
   .sim-sliders-grid,
-  .sim-kpi-grid { grid-template-columns: 1fr; }
+  .sim-kpi-grid,
+  .sim-kpi-grid-4,
+  .sim-prob-z-grid { grid-template-columns: 1fr; }
   .sim-comp-row { grid-template-columns: 48px 1fr 74px; }
 }
