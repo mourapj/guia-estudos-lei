@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Motor Genérico de Cursos Interativos · Portal Multi-UC (LEI)
+   Motor Genérico de Cadernos de Apoio Interativos · Portal Multi-UC (LEI)
    - Portal inicial carregado a partir de data/catalog.json (quando sem ?uc=)
    - Renderizador local de fórmulas LaTeX -> HTML (sem CDN externa)
    - Carregamento dinâmico via ?uc=<id> com history.pushState e popstate
@@ -9,7 +9,6 @@
 const DISCLAIMER_TEXT =
   "Ferramenta independente de apoio ao estudo desenvolvida por Paulo Moura · Sem afiliação oficial com a Universidade Aberta.";
 
-const DEFAULT_ACCENT = "#1d4ed8";
 const TOKEN_DEFINED_UCS = new Set(["sc", "mf", "epe", "so"]);
 const THEME_STORAGE_KEY = "uab_theme";
 
@@ -17,39 +16,6 @@ const SUN_ICON_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
 const MOON_ICON_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-
-function hexToRgb(hex) {
-  const clean = String(hex || "").trim().replace(/^#/, "");
-  if (!/^[0-9a-f]{6}$/i.test(clean)) return { r: 16, g: 185, b: 129, str: "16, 185, 129" };
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return { r, g, b, str: `${r}, ${g}, ${b}` };
-}
-
-function computeAccentInk(hex) {
-  const { r, g, b } = hexToRgb(hex);
-  const lin = (c) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-  const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-  return lum > 0.32 ? "#0B1222" : "#FFFFFF";
-}
-
-function darkenHex(hex, factor = 0.72) {
-  const { r, g, b } = hexToRgb(hex);
-  const clamp = (n) => Math.max(0, Math.min(255, Math.round(n * factor)));
-  const toHex = (n) => clamp(n).toString(16).padStart(2, "0");
-  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-}
-
-function lightenHex(hex, mix = 0.42) {
-  const { r, g, b } = hexToRgb(hex);
-  const blend = (n) => Math.max(0, Math.min(255, Math.round(n + (255 - n) * mix)));
-  const toHex = (n) => blend(n).toString(16).padStart(2, "0");
-  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-}
 
 function readBraceGroup(str, startIdx) {
   if (startIdx >= str.length || str[startIdx] !== "{") return null;
@@ -274,36 +240,13 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentTheme = "light";
   let readingRafPending = false;
 
-  function applyUcAccent(accentHex) {
-    const hex = /^#[0-9a-f]{6}$/i.test(String(accentHex || "").trim())
-      ? String(accentHex).trim()
-      : DEFAULT_ACCENT;
-    const rgb = hexToRgb(hex);
-    const rootStyle = document.documentElement && document.documentElement.style;
-    if (!rootStyle || typeof rootStyle.setProperty !== "function") return;
-    rootStyle.setProperty("--uc-accent", hex);
-    rootStyle.setProperty("--uc-accent-rgb", rgb.str);
-    rootStyle.setProperty("--uc-accent-ink", computeAccentInk(hex));
-    rootStyle.setProperty("--uc-accent-light", lightenHex(hex, 0.42));
-    rootStyle.setProperty("--uc-accent-dark", darkenHex(hex, 0.72));
-  }
-
-  function applyUcIdentity(ucId, fallbackAccent = null) {
-    const root = document.documentElement;
-    if (!root) return;
-    if (root.style && typeof root.style.removeProperty === "function") {
-      ["--uc-accent", "--uc-accent-rgb", "--uc-accent-ink", "--uc-accent-light", "--uc-accent-dark"].forEach((prop) => {
-        root.style.removeProperty(prop);
-      });
-    }
+  function applyUcIdentity(ucId) {
+    if (!document.documentElement) return;
     const cleanUc = String(ucId || "").trim().toLowerCase();
-    if (cleanUc && /^[a-z0-9_-]+$/.test(cleanUc)) {
-      root.setAttribute("data-uc", cleanUc);
-      if (!TOKEN_DEFINED_UCS.has(cleanUc) && fallbackAccent) {
-        applyUcAccent(fallbackAccent);
-      }
+    if (TOKEN_DEFINED_UCS.has(cleanUc)) {
+      document.documentElement.dataset.uc = cleanUc;
     } else {
-      root.removeAttribute("data-uc");
+      delete document.documentElement.dataset.uc;
     }
   }
 
@@ -533,7 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
     showScreen("cover");
     coverCard.innerHTML = `
       <div class="cover-top-row">
-        <span class="pill-badge pill-error">Erro ao carregar curso</span>
+        <span class="pill-badge pill-error">Erro ao carregar caderno de apoio</span>
         <button type="button" class="back-portal-btn" data-action="go-portal">← Todas as UCs</button>
       </div>
       <h1 class="cover-title">Não foi possível abrir a UC "${escapeHtml(ucId)}"</h1>
@@ -696,7 +639,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     showScreen("cover");
     if (!courseCache.has(ucId)) {
-      coverCard.innerHTML = `<p class="cover-subtitle u-m-0">A carregar conteúdos do curso…</p>`;
+      coverCard.innerHTML = `<p class="cover-subtitle u-m-0">A carregar conteúdos do caderno de apoio…</p>`;
     }
 
     let catalogEntry = null;
@@ -709,7 +652,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (token !== currentRouteToken) return;
 
-    applyUcIdentity(ucId, catalogEntry ? catalogEntry.accent : null);
+    applyUcIdentity(ucId);
 
     if (catalogEntry && catalogEntry.status === "coming-soon") {
       activeCourse = null;
@@ -766,7 +709,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderCover() {
     if (!activeCourse) return;
     const { meta } = activeCourse;
-    const startLabel = state.visited.size > 0 ? "Continuar Curso →" : "Iniciar Curso →";
+    const startLabel = state.visited.size > 0 ? "Continuar Caderno de Apoio →" : "Iniciar Caderno de Apoio →";
     coverCard.innerHTML = `
       <div class="cover-top-row">
         <span class="pill-badge">${escapeHtml(meta.badge)}</span>
@@ -778,7 +721,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <h1 class="cover-title">${escapeHtml(meta.title)}</h1>
       <p class="cover-subtitle">${escapeHtml(meta.subtitle)}</p>
       <div class="cover-obj-box">
-        <h2>No final deste curso, será capaz de:</h2>
+        <h2>No final deste caderno de apoio, será capaz de:</h2>
         <ul>${meta.objectives.map((o) => `<li>${formatMath(o)}</li>`).join("")}</ul>
       </div>
       <div class="cover-actions">
@@ -1238,7 +1181,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>` : ""}
           <div class="exam-actions-row">
             <button type="button" class="btn btn-primary" data-action="start-exam">Repetir Simulado</button>
-            ${passed ? `<button type="button" class="btn btn-secondary" data-action="reset-course">Reiniciar Curso</button>` : ""}
+            ${passed ? `<button type="button" class="btn btn-secondary" data-action="reset-course">Reiniciar Caderno de Apoio</button>` : ""}
           </div>
         </div>
 

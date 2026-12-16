@@ -12,6 +12,8 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  min-height: 100%;
+  background-color: var(--bg-page);
 }
 
 body {
@@ -20,8 +22,45 @@ body {
   font-size: var(--text-base);
   line-height: 1.65;
   color: var(--text-primary);
-  background-color: var(--bg-page);
+  background-color: transparent;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Fundo ambiental fixo por Unidade Curricular (CSP-safe) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("../assets/img/hero-lei.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+[data-uc="sc"] body::before {
+  background-image: url("../assets/img/banner-sc.webp");
+}
+
+[data-uc="mf"] body::before {
+  background-image: url("../assets/img/banner-mf.webp");
+}
+
+[data-uc="epe"] body::before {
+  background-image: url("../assets/img/banner-epe.webp");
+}
+
+[data-uc="so"] body::before {
+  background-image: url("../assets/img/banner-so.webp");
+}
+
+header,
+main,
+footer {
+  position: relative;
+  z-index: 1;
 }
 
 /* Contentor principal centrado */
@@ -63,7 +102,7 @@ body {
 }
 
 /* ==========================================================================
-   Grelha de Unidades Curriculares (Catálogo Inicial)
+   Profundidade 3D Tátil nos Cartões (CSP-Safe & GPU-Accelerated)
    ========================================================================== */
 
 .uc-grid {
@@ -71,6 +110,8 @@ body {
   grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
   gap: var(--space-md);
   margin-block: var(--space-lg);
+  /* Define a distância do observador ao plano Z=0 */
+  perspective: 1100px;
 }
 
 .uc-card {
@@ -79,20 +120,34 @@ body {
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
-  background-color: var(--bg-surface);
+  /* Superfície translúcida (90% de --bg-surface) para revelar profundidade do fundo */
+  background-color: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border-subtle);
   border-top: 3px solid var(--uc-accent);
   border-radius: var(--radius-md);
   padding: var(--space-md);
-  box-shadow: var(--shadow-card);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+
+  /* Dupla sombra: contacto próximo + elevação ambiental */
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.04),
+    0 8px 18px -4px rgba(15, 23, 42, 0.07);
+
+  transform-style: preserve-3d;
+  transition:
+    transform var(--transition-base),
+    box-shadow var(--transition-base),
+    border-color var(--transition-fast);
 }
 
 .uc-card:hover,
 .uc-card:focus-within {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card-hover);
+  /* Micro-elevação no eixo Z com inclinação subtil de 1.2 graus */
+  transform: translate3d(0, -4px, 18px) rotateX(1.2deg);
   border-color: var(--uc-accent);
+  box-shadow:
+    0 6px 12px rgba(15, 23, 42, 0.06),
+    0 18px 32px -6px rgba(15, 23, 42, 0.14);
 }
 
 .uc-card-header {
@@ -133,7 +188,8 @@ body {
    ========================================================================== */
 
 .study-view {
-  background-color: var(--bg-surface);
+  background-color: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-lg);
@@ -168,37 +224,6 @@ body {
   padding: 0.15em 0.4em;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
-}
-
-/* ==========================================================================
-   Banners Temáticos (Preparação para Etapa 2 — WebP)
-   ========================================================================== */
-
-.uc-banner-wrapper {
-  position: relative;
-  width: 100%;
-  height: 200px;
-  overflow: hidden;
-  border-radius: var(--radius-md);
-  margin-bottom: var(--space-lg);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-subtle);
-}
-
-.uc-banner-wrapper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, transparent 45%, var(--bg-surface) 100%);
-  pointer-events: none;
-}
-
-.uc-banner-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.9;
 }
 
 /* ==========================================================================
@@ -267,9 +292,5 @@ body {
 @media (max-width: 640px) {
   .study-view {
     padding: var(--space-md);
-  }
-
-  .uc-banner-wrapper {
-    height: 140px;
   }
 }

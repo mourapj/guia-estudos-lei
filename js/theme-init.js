@@ -8,8 +8,10 @@
     }
     var params = new URLSearchParams(window.location.search);
     var uc = (params.get("uc") || "").trim().toLowerCase();
-    if (uc && /^[a-z0-9_-]+$/.test(uc)) {
-      document.documentElement.setAttribute("data-uc", uc);
+    if (uc === "sc" || uc === "mf" || uc === "epe" || uc === "so") {
+      document.documentElement.dataset.uc = uc;
+    } else {
+      delete document.documentElement.dataset.uc;
     }
   } catch (_) {}
 })();
