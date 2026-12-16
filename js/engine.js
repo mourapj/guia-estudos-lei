@@ -811,10 +811,95 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>`;
   }
 
+  function buildConceptPanelInnerHtml(id, mod, tabIdx) {
+    const c = mod.concepts[tabIdx];
+    const visualHtml = c.type === "svg"
+      ? `<div class="visual-box">
+           <div class="svg-frame" tabindex="0" role="button" aria-label="Ampliar diagrama: ${escapeHtml(c.caption)}" data-action="zoom-svg" data-caption="${escapeHtml(c.caption)}">${c.svg}</div>
+           <div class="zoom-hint"><span>${escapeHtml(c.caption)}</span><span>Clique para ampliar</span></div>
+         </div>`
+      : renderCodeBlock(c.code, c.lang, `${id}-${tabIdx}`);
+
+    return `
+        <div class="concept-grid">
+          <div class="concept-prose">
+            <h3>${escapeHtml(c.title)}</h3>
+            ${formatMath(c.prose)}
+          </div>
+          <div>${visualHtml}</div>
+        </div>`;
+  }
+
+  function switchConceptTab(nextTabIdx, options = {}) {
+    if (!activeCourse) return;
+    const { data } = activeCourse;
+    const { focusTab = false } = options;
+    const id = state.moduleId;
+    const mod = data.modules.find((m) => m.id === id);
+    if (!mod || !Array.isArray(mod.concepts) || !mod.concepts.length) return;
+    if (!Number.isInteger(nextTabIdx) || nextTabIdx < 0 || nextTabIdx >= mod.concepts.length) return;
+
+    const navConceitos = document.getElementById(`concepts-tabs-${id}`);
+    const panelEl = mainContent.querySelector(`[data-concept-panel="${id}"]`);
+    if (!navConceitos || !panelEl) {
+      state.activeTab[id] = nextTabIdx;
+      renderModule(id, { scrollTop: false });
+      return;
+    }
+
+    const topAntes = navConceitos.getBoundingClientRect().top;
+    const alturaAtual = panelEl.offsetHeight;
+    if (alturaAtual > 0) {
+      panelEl.style.minHeight = `${alturaAtual}px`;
+    }
+
+    state.activeTab[id] = nextTabIdx;
+
+    navConceitos.querySelectorAll('[role="tab"][data-action="select-tab"]').forEach((btn) => {
+      const isSelected = Number(btn.dataset.tab) === nextTabIdx;
+      btn.setAttribute("aria-selected", String(isSelected));
+    });
+
+    panelEl.id = `panel-${id}-${nextTabIdx}`;
+    panelEl.setAttribute("aria-labelledby", `tab-${id}-${nextTabIdx}`);
+    panelEl.innerHTML = buildConceptPanelInnerHtml(id, mod, nextTabIdx);
+
+    const deltaAntes = navConceitos.getBoundingClientRect().top - topAntes;
+    if (Math.abs(deltaAntes) > 0.5) {
+      window.scrollBy(0, deltaAntes);
+    }
+
+    if (focusTab) {
+      const targetBtn = document.getElementById(`tab-${id}-${nextTabIdx}`);
+      if (targetBtn && typeof targetBtn.focus === "function") {
+        try {
+          targetBtn.focus({ preventScroll: true });
+        } catch (_) {
+          targetBtn.focus();
+        }
+      }
+    }
+
+    const releaseMinHeight = () => {
+      panelEl.style.minHeight = "";
+      const deltaDepois = navConceitos.getBoundingClientRect().top - topAntes;
+      if (Math.abs(deltaDepois) > 0.5) {
+        window.scrollBy(0, deltaDepois);
+      }
+      scheduleReadingProgress();
+    };
+
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(releaseMinHeight);
+    } else {
+      releaseMinHeight();
+    }
+  }
+
   function renderModule(id, options = {}) {
     if (!activeCourse) return;
     const { data } = activeCourse;
-    const { persist = true } = options;
+    const { persist = true, scrollTop = true } = options;
     const mod = data.modules.find((m) => m.id === id);
     if (!mod) return;
 
@@ -828,13 +913,7 @@ document.addEventListener("DOMContentLoaded", () => {
         aria-selected="${idx === tabIdx}" aria-controls="panel-${id}-${idx}"
         data-action="select-tab" data-tab="${idx}">${escapeHtml(c.title)}</button>`).join("");
 
-    const c = mod.concepts[tabIdx];
-    const visualHtml = c.type === "svg"
-      ? `<div class="visual-box">
-           <div class="svg-frame" tabindex="0" role="button" aria-label="Ampliar diagrama: ${escapeHtml(c.caption)}" data-action="zoom-svg" data-caption="${escapeHtml(c.caption)}">${c.svg}</div>
-           <div class="zoom-hint"><span>${escapeHtml(c.caption)}</span><span>Clique para ampliar</span></div>
-         </div>`
-      : renderCodeBlock(c.code, c.lang, `${id}-${tabIdx}`);
+    const conceptPanelInner = buildConceptPanelInnerHtml(id, mod, tabIdx);
 
     const dictHtml = mod.dictionary.map((d, idx) => `
       <div class="acc-item">
@@ -927,15 +1006,9 @@ document.addEventListener("DOMContentLoaded", () => {
       ${videoHtml}
 
       <h2 class="section-heading"><span class="sec-badge">02</span> Conceitos Profundos</h2>
-      <div class="tabs-bar" role="tablist" aria-label="Conceitos do módulo">${tabsBar}</div>
-      <div class="card" role="tabpanel" id="panel-${id}-${tabIdx}" aria-labelledby="tab-${id}-${tabIdx}">
-        <div class="concept-grid">
-          <div class="concept-prose">
-            <h3>${escapeHtml(c.title)}</h3>
-            ${formatMath(c.prose)}
-          </div>
-          <div>${visualHtml}</div>
-        </div>
+      <div class="tabs-bar" id="concepts-tabs-${id}" role="tablist" aria-label="Conceitos do módulo">${tabsBar}</div>
+      <div class="card concept-panel" role="tabpanel" id="panel-${id}-${tabIdx}" data-concept-panel="${id}" aria-labelledby="tab-${id}-${tabIdx}">
+        ${conceptPanelInner}
       </div>
 
       ${mod.simulator ? `
@@ -1017,8 +1090,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     renderSidebar();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    if (readingProgressFill) readingProgressFill.style.width = "0%";
+    if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (readingProgressFill) readingProgressFill.style.width = "0%";
+    }
     scheduleReadingProgress();
   }
 
@@ -1274,8 +1349,8 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (action === "close-drawer") {
       closeDrawer();
     } else if (action === "select-tab") {
-      state.activeTab[state.moduleId] = Number(el.dataset.tab);
-      renderModule(state.moduleId);
+      e.preventDefault();
+      switchConceptTab(Number(el.dataset.tab));
     } else if (action === "zoom-svg") {
       openLightbox(el.dataset.caption || "Diagrama Técnico", el.innerHTML);
     } else if (action === "copy-code") {
@@ -1429,13 +1504,12 @@ document.addEventListener("DOMContentLoaded", () => {
       openLightbox(document.activeElement.dataset.caption || "Diagrama Técnico", document.activeElement.innerHTML);
     }
     if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && document.activeElement?.getAttribute("role") === "tab" && document.activeElement?.dataset?.action === "select-tab") {
+      e.preventDefault();
       const tabs = [...document.querySelectorAll('[role="tab"][data-action="select-tab"]')];
       const cur = tabs.indexOf(document.activeElement);
       if (cur >= 0) {
         const next = e.key === "ArrowRight" ? (cur + 1) % tabs.length : (cur - 1 + tabs.length) % tabs.length;
-        state.activeTab[state.moduleId] = next;
-        renderModule(state.moduleId);
-        document.getElementById(`tab-${state.moduleId}-${next}`)?.focus();
+        switchConceptTab(next, { focusTab: true });
       }
     }
   });

@@ -1052,6 +1052,7 @@ pre {
 
 .tab-btn:hover { border-color: rgba(var(--uc-accent-rgb), 0.45); color: var(--text); }
 .tab-btn[aria-selected="true"] { background: var(--uc-accent); color: var(--uc-accent-ink); border-color: var(--uc-accent); }
+.concept-panel { overflow-anchor: none; }
 .concept-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
